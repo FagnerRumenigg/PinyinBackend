@@ -12,6 +12,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.exc.MismatchedInputException;
 
@@ -40,6 +41,19 @@ public class ApiExceptionHandler {
             return new ErrorResponse(INVALID_FIELDS, List.of(field));
         }
         return new ErrorResponse(UNREADABLE_BODY, List.of());
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleInvalidPathValue(MethodArgumentTypeMismatchException exception) {
+        ErrorResponse.InvalidField field = new ErrorResponse.InvalidField(exception.getName(), INVALID_VALUE);
+        return new ErrorResponse(INVALID_FIELDS, List.of(field));
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleNotFound(CopyNotFoundException exception) {
+        return new ErrorResponse(exception.getMessage(), List.of());
     }
 
     private ErrorResponse.InvalidField toInvalidField(FieldError error) {
