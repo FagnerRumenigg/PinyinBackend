@@ -9,7 +9,7 @@ import org.fr.pinyin.dto.CopyPageResponse;
 import org.fr.pinyin.dto.CopyResponse;
 import org.fr.pinyin.dto.CopySearchRequest;
 import org.fr.pinyin.dto.CopySummaryResponse;
-import org.fr.pinyin.dto.CreateCopyRequest;
+import org.fr.pinyin.dto.CopyRequest;
 import org.fr.pinyin.entity.CopyEntity;
 import org.fr.pinyin.mapper.CopyDtoMapper;
 import org.fr.pinyin.mapper.CopyMapper;
@@ -38,7 +38,7 @@ public class CopyService {
     }
 
     @Transactional
-    public CopyResponse register(CreateCopyRequest request) {
+    public CopyResponse register(CopyRequest request) {
         Copy copy = dtoMapper.toDomain(request, coverColorPicker.pick(), clock.instant());
         CopyEntity saved = repository.save(mapper.toEntity(copy));
         return dtoMapper.toResponse(mapper.toDomain(saved));

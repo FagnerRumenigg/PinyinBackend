@@ -5,7 +5,7 @@ import java.net.URI;
 import org.fr.pinyin.dto.CopyPageResponse;
 import org.fr.pinyin.dto.CopyResponse;
 import org.fr.pinyin.dto.CopySearchRequest;
-import org.fr.pinyin.dto.CreateCopyRequest;
+import org.fr.pinyin.dto.CopyRequest;
 import org.fr.pinyin.service.CopyService;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -31,7 +31,7 @@ public class CopyController {
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CopyResponse> register(@Valid @RequestBody CreateCopyRequest request) {
+    public ResponseEntity<CopyResponse> register(@Valid @RequestBody CopyRequest request) {
         CopyResponse copy = service.register(request);
         return ResponseEntity.created(URI.create("/copies/" + copy.id())).body(copy);
     }
