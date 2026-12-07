@@ -63,6 +63,39 @@ Responde `201` com o exemplar criado, ou `400` com os campos inválidos:
 }
 ```
 
+### `GET /copies`
+
+Lista e busca exemplares. Todos os parâmetros são opcionais.
+
+| Parâmetro | Descrição | Padrão |
+|---|---|---|
+| `query` | Parte do título (ignora maiúsculas e acentos) ou ISBN completo | todos |
+| `page` | Página, a partir de 0 | 0 |
+| `size` | Itens por página, de 1 a 100 | 24 |
+
+Os exemplares de uma série ficam juntos, ordenados pelo volume.
+
+```json
+{
+  "items": [
+    {
+      "id": 1,
+      "title": "Uzumaki",
+      "type": "MANGA",
+      "authors": ["Junji Ito"],
+      "series": "Uzumaki",
+      "volume": 0,
+      "isbn": "9788595084742",
+      "fallbackCoverColor": "#214E32"
+    }
+  ],
+  "page": 0,
+  "size": 24,
+  "totalElements": 1,
+  "totalPages": 1
+}
+```
+
 ## Documentos
 
 - [Documento do back-end](docs/BACKEND.md)

@@ -13,6 +13,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import java.util.List;
+import org.hibernate.annotations.BatchSize;
 import org.fr.pinyin.domain.WorkType;
 
 @Entity
@@ -25,10 +26,13 @@ public class WorkEntity {
 
     private String title;
 
+    private String searchTitle;
+
     @Enumerated(EnumType.STRING)
     private WorkType type;
 
     @ElementCollection
+    @BatchSize(size = 100)
     @CollectionTable(name = "work_author", joinColumns = @JoinColumn(name = "work_id"))
     @OrderColumn(name = "position")
     @Column(name = "name")
@@ -64,5 +68,13 @@ public class WorkEntity {
 
     public void setAuthors(List<String> authors) {
         this.authors = authors;
+    }
+
+    public String getSearchTitle() {
+        return searchTitle;
+    }
+
+    public void setSearchTitle(String searchTitle) {
+        this.searchTitle = searchTitle;
     }
 }

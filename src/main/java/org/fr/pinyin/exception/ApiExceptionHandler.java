@@ -1,29 +1,79 @@
 package org.fr.pinyin.exception;
 
+import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.fr.pinyin.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.exc.MismatchedInputException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+
+    private static final String INVALID_FIELDS = "Há campos inválidos.";
+    private static final String UNREADABLE_BODY = "Não foi possível ler o corpo da requisição.";
+    private static final String INVALID_VALUE = "Valor inválido.";
 
     @ExceptionHandler
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleInvalidFields(MethodArgumentNotValidException exception) {
         List<ErrorResponse.InvalidField> fields = exception.getBindingResult().getFieldErrors().stream()
-                .map(error -> new ErrorResponse.InvalidField(error.getField(), error.getDefaultMessage()))
+                .map(this::toInvalidField)
                 .toList();
-        return new ErrorResponse("Há campos inválidos.", fields);
+        return new ErrorResponse(INVALID_FIELDS, fields);
     }
 
     @ExceptionHandler
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleUnreadableBody(HttpMessageNotReadableException exception) {
-        return new ErrorResponse("Não foi possível ler o corpo da requisição.", List.of());
+        if (exception.getCause() instanceof MismatchedInputException mismatch && !mismatch.getPath().isEmpty()) {
+            ErrorResponse.InvalidField field =
+                    new ErrorResponse.InvalidField(fieldName(mismatch), expectedFormat(mismatch.getTargetType()));
+            return new ErrorResponse(INVALID_FIELDS, List.of(field));
+        }
+        return new ErrorResponse(UNREADABLE_BODY, List.of());
+    }
+
+    private ErrorResponse.InvalidField toInvalidField(FieldError error) {
+        String message = error.isBindingFailure() ? INVALID_VALUE : error.getDefaultMessage();
+        return new ErrorResponse.InvalidField(error.getField(), message);
+    }
+
+    private String fieldName(MismatchedInputException exception) {
+        StringBuilder name = new StringBuilder();
+        for (JacksonException.Reference reference : exception.getPath()) {
+            if (reference.getPropertyName() == null) {
+                name.append('[').append(reference.getIndex()).append(']');
+            } else {
+                name.append(name.isEmpty() ? "" : ".").append(reference.getPropertyName());
+            }
+        }
+        return name.toString();
+    }
+
+    private String expectedFormat(Class<?> type) {
+        if (type == null) {
+            return INVALID_VALUE;
+        }
+        if (type.isEnum()) {
+            return "Use um destes valores: " + Arrays.stream(type.getEnumConstants())
+                    .map(Object::toString)
+                    .collect(Collectors.joining(", ")) + ".";
+        }
+        if (type == LocalDate.class) {
+            return "Use uma data válida no formato AAAA-MM-DD.";
+        }
+        if (type == Integer.class) {
+            return "Use um número inteiro.";
+        }
+        return INVALID_VALUE;
     }
 }
