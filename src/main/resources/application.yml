@@ -1,6 +1,13 @@
 spring:
   application:
     name: pinyin
+  datasource:
+    url: jdbc:sqlite:${PINYIN_DATABASE:pinyin.db}?foreign_keys=on&journal_mode=WAL&busy_timeout=5000
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
 
 server:
   address: 127.0.0.1
