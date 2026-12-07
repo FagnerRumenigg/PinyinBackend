@@ -25,6 +25,7 @@ class PinyinApplicationTests {
     @DynamicPropertySource
     static void useTemporaryDatabase(DynamicPropertyRegistry registry) {
         registry.add("PINYIN_DATABASE", () -> dataDirectory.resolve("pinyin.db").toString());
+        registry.add("SERVER_PORT", () -> "0");
     }
 
     @Test
