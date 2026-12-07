@@ -12,9 +12,17 @@ public record Isbn(String value) {
     private static final Pattern VALID = Pattern.compile("\\d{9}[\\dX]|\\d{13}");
 
     public Isbn {
-        value = SEPARATORS.matcher(value).replaceAll("").toUpperCase(Locale.ROOT);
+        value = normalize(value);
         if (!VALID.matcher(value).matches()) {
             throw new IllegalArgumentException("O ISBN deve ter 10 ou 13 dígitos.");
         }
+    }
+
+    public static boolean isValid(String value) {
+        return VALID.matcher(normalize(value)).matches();
+    }
+
+    private static String normalize(String value) {
+        return SEPARATORS.matcher(value).replaceAll("").toUpperCase(Locale.ROOT);
     }
 }

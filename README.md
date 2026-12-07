@@ -29,6 +29,40 @@ Testes:
 ./mvnw verify
 ```
 
+## API
+
+### `POST /copies`
+
+Cadastra um exemplar. Só `title` é obrigatório.
+
+```json
+{
+  "title": "Uzumaki",
+  "type": "MANGA",
+  "authors": ["Junji Ito"],
+  "publisher": "Devir",
+  "language": "Português",
+  "format": "Capa dura",
+  "isbn": "978-85-95084-74-2",
+  "series": "Uzumaki",
+  "volume": 0,
+  "acquiredOn": "2026-11-20",
+  "notes": "Presente"
+}
+```
+
+- `type`: `BOOK`, `COMIC` ou `MANGA`.
+- `volume`: ausente = não informado, `0` = único, `1` em diante = numerado.
+
+Responde `201` com o exemplar criado, ou `400` com os campos inválidos:
+
+```json
+{
+  "message": "Há campos inválidos.",
+  "fields": [{ "field": "title", "message": "O título é obrigatório." }]
+}
+```
+
 ## Documentos
 
 - [Documento do back-end](docs/BACKEND.md)
