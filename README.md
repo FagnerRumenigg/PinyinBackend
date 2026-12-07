@@ -14,6 +14,7 @@ Copie o `.env.example` para `.env`, na raiz do projeto, e preencha:
 |---|---|---|
 | `PINYIN_DATABASE` | Arquivo do banco SQLite (a pasta precisa existir) | `pinyin.db` |
 | `SERVER_PORT` | Porta da API | `8092` |
+| `PINYIN_API_TOKEN` | Token exigido pela API, com 32 caracteres ou mais | gere um valor aleatório |
 
 Não há valores padrão: sem elas, a aplicação não sobe.
 
@@ -30,6 +31,8 @@ Testes:
 ```
 
 ## API
+
+Toda requisição precisa do cabeçalho `Authorization: Bearer <PINYIN_API_TOKEN>`. Sem ele, ou com outro valor, a resposta é `401`. No app instalado, o processo desktop gera o token a cada abertura.
 
 ### `POST /copies`
 
