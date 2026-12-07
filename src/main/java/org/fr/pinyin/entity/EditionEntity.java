@@ -32,6 +32,8 @@ public class EditionEntity {
 
     private String series;
 
+    private String searchSeries;
+
     private Integer volume;
 
     private String coverPath;
@@ -116,5 +118,13 @@ public class EditionEntity {
 
     public void setFallbackCoverColor(String fallbackCoverColor) {
         this.fallbackCoverColor = fallbackCoverColor;
+    }
+
+    public String getSearchSeries() {
+        return searchSeries;
+    }
+
+    public void setSearchSeries(String searchSeries) {
+        this.searchSeries = searchSeries;
     }
 }

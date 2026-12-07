@@ -3,6 +3,7 @@ package org.fr.pinyin.mapper;
 import org.fr.pinyin.domain.Edition;
 import org.fr.pinyin.domain.EditionDetails;
 import org.fr.pinyin.domain.Isbn;
+import org.fr.pinyin.domain.SearchText;
 import org.fr.pinyin.domain.Volume;
 import org.fr.pinyin.entity.EditionEntity;
 import org.springframework.stereotype.Component;
@@ -26,6 +27,7 @@ public class EditionMapper {
         entity.setFormat(details.format());
         entity.setIsbn(details.isbn() == null ? null : details.isbn().value());
         entity.setSeries(details.series());
+        entity.setSearchSeries(SearchText.normalize(details.series()));
         entity.setVolume(details.volume().number());
         entity.setCoverPath(edition.getCoverPath());
         entity.setFallbackCoverColor(edition.getFallbackCoverColor());

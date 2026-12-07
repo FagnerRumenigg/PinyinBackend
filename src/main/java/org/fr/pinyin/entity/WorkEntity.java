@@ -25,6 +25,8 @@ public class WorkEntity {
 
     private String title;
 
+    private String searchTitle;
+
     @Enumerated(EnumType.STRING)
     private WorkType type;
 
@@ -64,5 +66,13 @@ public class WorkEntity {
 
     public void setAuthors(List<String> authors) {
         this.authors = authors;
+    }
+
+    public String getSearchTitle() {
+        return searchTitle;
+    }
+
+    public void setSearchTitle(String searchTitle) {
+        this.searchTitle = searchTitle;
     }
 }
