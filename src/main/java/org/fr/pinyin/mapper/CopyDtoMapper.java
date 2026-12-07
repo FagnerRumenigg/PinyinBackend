@@ -8,6 +8,7 @@ import org.fr.pinyin.domain.Isbn;
 import org.fr.pinyin.domain.Volume;
 import org.fr.pinyin.domain.Work;
 import org.fr.pinyin.dto.CopyResponse;
+import org.fr.pinyin.dto.CopySummaryResponse;
 import org.fr.pinyin.dto.CreateCopyRequest;
 import org.springframework.stereotype.Component;
 
@@ -40,13 +41,32 @@ public class CopyDtoMapper {
                 details.publisher(),
                 details.language(),
                 details.format(),
-                details.isbn() == null ? null : details.isbn().value(),
+                isbnValue(details),
                 details.series(),
                 details.volume().number(),
                 copy.getAcquiredOn(),
                 copy.getNotes(),
                 edition.getFallbackCoverColor(),
                 copy.getCreatedAt());
+    }
+
+    public CopySummaryResponse toSummary(Copy copy) {
+        Edition edition = copy.getEdition();
+        Work work = edition.getWork();
+        EditionDetails details = edition.getDetails();
+        return new CopySummaryResponse(
+                copy.getId(),
+                work.getTitle(),
+                work.getType(),
+                work.getAuthors(),
+                details.series(),
+                details.volume().number(),
+                isbnValue(details),
+                edition.getFallbackCoverColor());
+    }
+
+    private String isbnValue(EditionDetails details) {
+        return details.isbn() == null ? null : details.isbn().value();
     }
 
     private EditionDetails toDetails(CreateCopyRequest request) {
