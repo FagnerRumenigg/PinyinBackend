@@ -13,26 +13,26 @@ Aplicativo desktop de acervo pessoal para livros, HQs e mangás. Acervo, emprés
 | Linguagem | Java 25 | Base aprovada. Compilar e testar explicitamente nessa versão. |
 | Framework | Spring Boot 4.0.x estável como baseline compatível | Spring MVC para REST/JSON, Bean Validation para entradas e transações declarativas nos casos de uso. Conferir a linha mantida e travar o patch estável ao iniciar o repositório. [1] |
 | Build | Maven Wrapper | Build reproduzível e familiar no mercado Java. O levantamento da JetBrains de 2025 aponta Maven como a ferramenta de build mais usada entre os respondentes do recorte Java. [2] |
-| Persistência | PostgreSQL 18.x como baseline, pgJDBC, Spring Data JPA/Hibernate | Modelo relacional com integridade e transações. Usar projeções nas listagens e SQL dedicado quando a consulta se beneficiar dele. PostgreSQL 18 tem suporte previsto até 2030. [3] |
-| Migrações | Flyway, incluindo o módulo PostgreSQL | SQL versionado como fonte do esquema. Hibernate valida o esquema. Fixar o major do PostgreSQL na distribuição para tratar atualizações de major à parte. [4] |
+| Persistência | SQLite com o driver sqlite-jdbc, Spring Data JPA/Hibernate com o dialeto SQLite (hibernate-community-dialects) | Banco em um único arquivo, sem processo separado, adequado a um app local de um usuário. Ligar a verificação de chaves estrangeiras, que vem desativada, e usar o modo WAL. Usar projeções nas listagens e SQL dedicado quando a consulta se beneficiar dele. [3][7][8] |
+| Migrações | Flyway | SQL versionado como fonte do esquema. Hibernate valida o esquema. [4] |
 | HTTP de saída | Spring RestClient | Cliente síncrono alinhado ao MVC. Aplicar timeouts e mapear catálogo indisponível separadamente de busca sem resultados. [5] |
-| Testes | JUnit Jupiter, Mockito quando necessário, MockMvc, Testcontainers com PostgreSQL | Testes unitários para regras e testes de integração para migrações e invariantes no banco real. Docker é ferramenta de desenvolvimento e CI. [6] |
+| Testes | JUnit Jupiter, Mockito quando necessário, MockMvc | Testes unitários para regras e testes de integração para migrações e invariantes em um arquivo SQLite temporário. [6] |
 
-Usar versões gerenciadas pelo Spring Boot sempre que disponíveis. Spring, Maven e PostgreSQL dão experiência transferível sem introduzir mensageria, cache externo ou orquestração.
+Usar versões gerenciadas pelo Spring Boot sempre que disponíveis. Spring e Maven dão experiência transferível sem introduzir mensageria, cache externo ou orquestração.
 
 ## Arquitetura e distribuição desktop
 
-Um monólito modular, um processo Spring Boot e um banco PostgreSQL local. Organizar pacotes por funcionalidade: acervo, coleções, empréstimos, desejos e catálogo. Controllers recebem DTOs, serviços executam casos de uso, repositórios fazem persistência. As operações entre módulos que precisam ser atômicas usam uma transação no mesmo banco.
+Um monólito modular, um processo Spring Boot e um banco SQLite local. Organizar pacotes por funcionalidade: acervo, coleções, empréstimos, desejos e catálogo. Controllers recebem DTOs, serviços executam casos de uso, repositórios fazem persistência. As operações entre módulos que precisam ser atômicas usam uma transação no mesmo banco.
 
-O executável desktop inicia o banco local e o back-end, espera o sinal de prontidão e disponibiliza a interface. O back-end e o PostgreSQL escutam apenas em loopback, com portas disponíveis escolhidas no arranque. Usar credenciais locais próprias para o banco, processo Java sem privilégios elevados e token de sessão gerado no arranque para chamadas à API. Restringir as origens permitidas e testar que processos de outros usuários e páginas web não ganham acesso só por estarem na mesma máquina.
+O executável desktop inicia o back-end, espera o sinal de prontidão e disponibiliza a interface. O back-end escuta apenas em loopback, com porta disponível escolhida no arranque. Rodar o processo Java sem privilégios elevados e usar um token de sessão gerado no arranque para chamadas à API. Restringir as origens permitidas e testar que processos de outros usuários e páginas web não ganham acesso só por estarem na mesma máquina.
 
 | Cenário | Abordagem |
 |---|---|
-| Desenvolvimento | Maven Wrapper e PostgreSQL via Docker Compose ou instalação local. Testcontainers para integração. |
-| Distribuição Windows | Priorizar uma prova de conceito com runtime Java 25 e binários PostgreSQL distribuídos com o app, diretório de dados separado do instalador e configuração por usuário. O projeto PostgreSQL aponta um ZIP de binários para integração em instaladores. Inicializar uma vez com initdb e gerenciar o processo com pg_ctl. [7][8] |
+| Desenvolvimento | Maven Wrapper e um arquivo SQLite local. Não precisa de Docker nem de servidor de banco. |
+| Distribuição Windows | Priorizar uma prova de conceito com runtime Java 25 distribuído com o app, arquivo do banco em diretório de dados do usuário, separado do instalador. |
 | Runtime Java | Avaliar a imagem de runtime do JDK 25 no pacote. O jpackage pode produzir uma imagem de aplicativo com runtime, mas o instalador final depende da tecnologia desktop escolhida. [9] |
 
-**Validação antes de firmar o empacotamento.** Instalar em Windows limpo, com usuário comum, caminho com espaços e acentos, sem Java, PostgreSQL ou Docker pré-instalados. Validar primeira execução offline, reinício, conflito de portas, encerramento, atualização preservando dados e falha de migração sem sinalizar sucesso. Medir tamanho instalado e tempo de abertura. A instalação avulsa do PostgreSQL serve para desenvolvimento enquanto esse teste não for concluído.
+**Validação antes de firmar o empacotamento.** Instalar em Windows limpo, com usuário comum, caminho com espaços e acentos, sem Java pré-instalado. Validar primeira execução offline, reinício, conflito de portas, encerramento, atualização preservando dados e falha de migração sem sinalizar sucesso. Medir tamanho instalado e tempo de abertura.
 
 ## Modelo e invariantes
 
@@ -59,7 +59,7 @@ Usar uma interface simples de provedor no módulo de catálogo. Comparar os cat�
 
 ## Ordem de validação
 
-1. **Distribuição local:** validar Java 25, Spring Boot e PostgreSQL no Windows limpo. Essa decisão afeta a entrega de todos os fluxos.
+1. **Distribuição local:** validar Java 25, Spring Boot e SQLite no Windows limpo. Essa decisão afeta a entrega de todos os fluxos.
 2. **Acervo básico:** migrações, cadastro só pelo título, edição, busca local e remoção lógica.
 3. **Regras transacionais:** empréstimos, devolução, saída de emprestado, restauração e aquisição de desejo.
 4. **Integrações:** comparar catálogos. Conferir que as indisponibilidades preservam o caminho manual.
@@ -78,15 +78,15 @@ Ideias mantidas para mais tarde, ainda sem tela:
 
 1. [Spring Boot 4.0 — requisitos](https://docs.spring.io/spring-boot/4.0/system-requirements.html)
 2. [JetBrains — The State of Java 2025](https://lp.jetbrains.com/the-state-of-java-2025/)
-3. [PostgreSQL — política de versões](https://www.postgresql.org/support/versioning/)
+3. [SQLite — quando usar](https://www.sqlite.org/whentouse.html)
 4. [Spring Boot — inicialização do banco e Flyway](https://docs.spring.io/spring-boot/how-to/data-initialization.html)
 5. [Spring Framework — clientes REST](https://docs.spring.io/spring/reference/7.0/integration/rest-clients.html)
-6. [Spring Boot — Testcontainers](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html)
-7. [PostgreSQL — distribuições Windows](https://www.postgresql.org/download/windows/)
-8. [PostgreSQL 18 — utilitários do servidor](https://www.postgresql.org/docs/18/reference-server.html)
+6. [Spring Boot — testes](https://docs.spring.io/spring-boot/reference/testing/index.html)
+7. [sqlite-jdbc](https://github.com/xerial/sqlite-jdbc)
+8. [SQLite — chaves estrangeiras](https://www.sqlite.org/foreignkeys.html)
 9. [JDK 25 — empacotamento](https://docs.oracle.com/en/java/javase/25/jpackage/packaging-overview.html)
 10. [Google Books — uso da API](https://developers.google.com/books/docs/v1/using)
 11. [Open Library — APIs e limites](https://openlibrary.org/developers/api)
 12. (depois do MVP) [Tesseract — qualidade do OCR](https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html)
-13. [Tess4J — integração Java](https://tess4j.sourceforge.net/)
+13. (depois do MVP) [Tess4J — integração Java](https://tess4j.sourceforge.net/)
 
