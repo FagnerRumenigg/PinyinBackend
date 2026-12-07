@@ -63,12 +63,32 @@ class CopyControllerTest extends IntegrationTest {
     }
 
     @Test
-    void rejectsAnUnknownType() throws Exception {
-        register("""
+    void pointsToTheFieldThatCannotBeRead() throws Exception {
+        assertUnreadableField("""
                 {"title": "Duna", "type": "REVISTA"}
+                """, "type", "Use um destes valores: BOOK, COMIC, MANGA.");
+        assertUnreadableField("""
+                {"title": "Duna", "acquiredOn": "20/11/2026"}
+                """, "acquiredOn", "Use uma data válida no formato AAAA-MM-DD.");
+        assertUnreadableField("""
+                {"title": "Duna", "volume": "um"}
+                """, "volume", "Use um número inteiro.");
+    }
+
+    @Test
+    void rejectsMalformedJson() throws Exception {
+        register("""
+                {"title": "Duna",}
                 """)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Não foi possível ler o corpo da requisição."));
+    }
+
+    private void assertUnreadableField(String body, String field, String message) throws Exception {
+        register(body)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value(field))
+                .andExpect(jsonPath("$.fields[0].message").value(message));
     }
 
     private ResultActions register(String body) throws Exception {
