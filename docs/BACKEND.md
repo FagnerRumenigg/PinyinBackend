@@ -11,7 +11,7 @@ Aplicativo desktop de acervo pessoal para livros, HQs e mangás. Acervo, emprés
 | Área | Escolha | Motivo |
 |---|---|---|
 | Linguagem | Java 25 | Base aprovada. Compilar e testar explicitamente nessa versão. |
-| Framework | Spring Boot 4.0.x estável como baseline compatível | Spring MVC para REST/JSON, Bean Validation para entradas e transações declarativas nos casos de uso. Conferir a linha mantida e travar o patch estável ao iniciar o repositório. [1] |
+| Framework | Spring Boot 4.2.x | Spring MVC para REST/JSON, Bean Validation para entradas e transações declarativas nos casos de uso. Conferir a linha mantida e travar o patch estável ao iniciar o repositório. [1] |
 | Build | Maven Wrapper | Build reproduzível e familiar no mercado Java. O levantamento da JetBrains de 2025 aponta Maven como a ferramenta de build mais usada entre os respondentes do recorte Java. [2] |
 | Persistência | SQLite com o driver sqlite-jdbc, Spring Data JPA/Hibernate com o dialeto SQLite (hibernate-community-dialects) | Banco em um único arquivo, sem processo separado, adequado a um app local de um usuário. Ligar a verificação de chaves estrangeiras, que vem desativada, e usar o modo WAL. Usar projeções nas listagens e SQL dedicado quando a consulta se beneficiar dele. [3][7][8] |
 | Migrações | Flyway | SQL versionado como fonte do esquema. Hibernate valida o esquema. [4] |
@@ -76,7 +76,7 @@ Ideias mantidas para mais tarde, ainda sem tela:
 
 ## Referências
 
-1. [Spring Boot 4.0 — requisitos](https://docs.spring.io/spring-boot/4.0/system-requirements.html)
+1. [Spring Boot — requisitos](https://docs.spring.io/spring-boot/system-requirements.html)
 2. [JetBrains — The State of Java 2025](https://lp.jetbrains.com/the-state-of-java-2025/)
 3. [SQLite — quando usar](https://www.sqlite.org/whentouse.html)
 4. [Spring Boot — inicialização do banco e Flyway](https://docs.spring.io/spring-boot/how-to/data-initialization.html)
