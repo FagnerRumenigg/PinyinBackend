@@ -1,4 +1,4 @@
-package org.fr.pinyin.library;
+package org.fr.pinyin.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;

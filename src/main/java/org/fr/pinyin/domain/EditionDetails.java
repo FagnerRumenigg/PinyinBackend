@@ -1,4 +1,4 @@
-package org.fr.pinyin.library;
+package org.fr.pinyin.domain;
 
 /**
  * Optional information of an edition. Only the volume is never null.

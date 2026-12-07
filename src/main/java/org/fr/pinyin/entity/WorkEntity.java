@@ -1,4 +1,4 @@
-package org.fr.pinyin.library;
+package org.fr.pinyin.entity;
 
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -11,12 +11,13 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
-import java.util.ArrayList;
+import jakarta.persistence.Table;
 import java.util.List;
-import org.springframework.util.Assert;
+import org.fr.pinyin.domain.WorkType;
 
 @Entity
-public class Work {
+@Table(name = "work")
+public class WorkEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,38 +32,37 @@ public class Work {
     @CollectionTable(name = "work_author", joinColumns = @JoinColumn(name = "work_id"))
     @OrderColumn(name = "position")
     @Column(name = "name")
-    private List<String> authors = new ArrayList<>();
-
-    protected Work() {
-    }
-
-    public Work(String title) {
-        Assert.hasText(title, "O título é obrigatório.");
-        this.title = title.strip();
-    }
-
-    public void classifyAs(WorkType type) {
-        this.type = type;
-    }
-
-    public void creditTo(List<String> authors) {
-        this.authors.clear();
-        this.authors.addAll(authors);
-    }
+    private List<String> authors;
 
     public Integer getId() {
         return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getTitle() {
         return title;
     }
 
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
     public WorkType getType() {
         return type;
     }
 
+    public void setType(WorkType type) {
+        this.type = type;
+    }
+
     public List<String> getAuthors() {
-        return List.copyOf(authors);
+        return authors;
+    }
+
+    public void setAuthors(List<String> authors) {
+        this.authors = authors;
     }
 }

@@ -1,4 +1,4 @@
-package org.fr.pinyin.library;
+package org.fr.pinyin.domain;
 
 import java.util.Locale;
 import java.util.regex.Pattern;

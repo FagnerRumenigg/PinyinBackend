@@ -1,4 +1,4 @@
-package org.fr.pinyin.library;
+package org.fr.pinyin.domain;
 
 /**
  * Volume of an edition: unknown (no number), single (zero) or numbered (positive).

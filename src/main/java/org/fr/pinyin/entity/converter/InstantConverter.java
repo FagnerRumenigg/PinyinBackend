@@ -1,4 +1,4 @@
-package org.fr.pinyin.library;
+package org.fr.pinyin.entity.converter;
 
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;

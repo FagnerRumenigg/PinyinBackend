@@ -1,4 +1,4 @@
-package org.fr.pinyin.library;
+package org.fr.pinyin.entity;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -8,15 +8,13 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import java.time.Instant;
 import java.time.LocalDate;
-import org.springframework.util.Assert;
 
-/**
- * A physical item of an edition in the collection.
- */
 @Entity
-public class Copy {
+@Table(name = "copy")
+public class CopyEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,47 +22,51 @@ public class Copy {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false, cascade = CascadeType.PERSIST)
     @JoinColumn(name = "edition_id")
-    private Edition edition;
+    private EditionEntity edition;
 
     private LocalDate acquiredOn;
+
     private String notes;
+
     private Instant createdAt;
-
-    protected Copy() {
-    }
-
-    public Copy(Edition edition, Instant createdAt) {
-        Assert.notNull(edition, "O exemplar precisa de uma edição.");
-        Assert.notNull(createdAt, "O exemplar precisa da data de cadastro.");
-        this.edition = edition;
-        this.createdAt = createdAt;
-    }
-
-    public void recordAcquisition(LocalDate acquiredOn) {
-        this.acquiredOn = acquiredOn;
-    }
-
-    public void annotate(String notes) {
-        this.notes = notes;
-    }
 
     public Integer getId() {
         return id;
     }
 
-    public Edition getEdition() {
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public EditionEntity getEdition() {
         return edition;
+    }
+
+    public void setEdition(EditionEntity edition) {
+        this.edition = edition;
     }
 
     public LocalDate getAcquiredOn() {
         return acquiredOn;
     }
 
+    public void setAcquiredOn(LocalDate acquiredOn) {
+        this.acquiredOn = acquiredOn;
+    }
+
     public String getNotes() {
         return notes;
     }
 
+    public void setNotes(String notes) {
+        this.notes = notes;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
     }
 }
