@@ -22,7 +22,26 @@ Usar versões gerenciadas pelo Spring Boot sempre que disponíveis. Spring e Mav
 
 ## Arquitetura e distribuição desktop
 
-Um monólito modular, um processo Spring Boot e um banco SQLite local. Organizar pacotes por funcionalidade: acervo, coleções, empréstimos, desejos e catálogo. Controllers recebem DTOs, serviços executam casos de uso, repositórios fazem persistência. As operações entre módulos que precisam ser atômicas usam uma transação no mesmo banco.
+Um único processo Spring Boot e um banco SQLite local, em **arquitetura em camadas**:
+
+```text
+controller ──► service ──► mapper ──► repository
+   (dto)       (domain)               (entity)
+```
+
+| Pacote | Responsabilidade |
+|---|---|
+| `controller` | Endpoints REST. |
+| `dto` | Entrada e saída da API. |
+| `service` | Casos de uso e transações. |
+| `domain` | Regras de negócio em classes Java puras, sem anotações de JPA ou Spring. |
+| `mapper` | Conversão entre domínio e entidade, escrita à mão. |
+| `repository` | Persistência com Spring Data. |
+| `entity` | Somente o mapeamento das tabelas. |
+| `exception` | Exceções e tratamento de erros. |
+| `config` | Configuração da aplicação. |
+
+Todos os DTOs são `record`, validados com Hibernate Validator (Bean Validation). As operações que precisam ser atômicas usam uma transação no mesmo banco.
 
 O executável desktop inicia o back-end, espera o sinal de prontidão e disponibiliza a interface. O back-end escuta apenas em loopback, com porta disponível escolhida no arranque. Rodar o processo Java sem privilégios elevados e usar um token de sessão gerado no arranque para chamadas à API. Restringir as origens permitidas e testar que processos de outros usuários e páginas web não ganham acesso só por estarem na mesma máquina.
 
