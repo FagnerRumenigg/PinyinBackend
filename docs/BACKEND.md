@@ -1,10 +1,10 @@
-# Minha biblioteca — Entrada do back-end
+# Pinyin — Entrada do back-end
 
 Documento 1 de 2 · Proposta para revisão · 21/11/2026
 
 ## Objetivo e limites
 
-Aplicativo desktop de acervo pessoal para livros, HQs e mangás. Acervo, empréstimos, desejos, estantes e coleções funcionam offline. A busca por metadados em catálogos públicos pode usar internet. O produto não requer conta, servidor hospedado ou banco compartilhado. Leitura de ebooks, sincronização, estatísticas, status de leitura e recursos de recuperação ficam fora do MVP. O segundo documento cobre front-end, UX e integração com o desktop.
+Aplicativo desktop de acervo pessoal para livros, HQs e mangás. Acervo, empréstimos, desejos e coleções funcionam offline. A busca por metadados em catálogos públicos pode usar internet. O produto não requer conta, servidor hospedado ou banco compartilhado. Leitura de ebooks, sincronização, estatísticas, status de leitura e recursos de recuperação ficam fora do MVP, assim como os itens de **Depois do MVP**. O front-end, a UX e a integração com o desktop estão no repositório [PinyinFrontend](https://github.com/FagnerRumenigg/PinyinFrontend). **Quando este documento e as telas divergirem, valem as telas.**
 
 ## Stack
 
@@ -22,7 +22,7 @@ Usar versões gerenciadas pelo Spring Boot sempre que disponíveis. Spring, Mave
 
 ## Arquitetura e distribuição desktop
 
-Um monólito modular, um processo Spring Boot e um banco PostgreSQL local. Organizar pacotes por funcionalidade: acervo, estantes, coleções, empréstimos, desejos, catálogo e importação por foto. Controllers recebem DTOs, serviços executam casos de uso, repositórios fazem persistência. As operações entre módulos que precisam ser atômicas usam uma transação no mesmo banco.
+Um monólito modular, um processo Spring Boot e um banco PostgreSQL local. Organizar pacotes por funcionalidade: acervo, coleções, empréstimos, desejos e catálogo. Controllers recebem DTOs, serviços executam casos de uso, repositórios fazem persistência. As operações entre módulos que precisam ser atômicas usam uma transação no mesmo banco.
 
 O executável desktop inicia o banco local e o back-end, espera o sinal de prontidão e disponibiliza a interface. O back-end e o PostgreSQL escutam apenas em loopback, com portas disponíveis escolhidas no arranque. Usar credenciais locais próprias para o banco, processo Java sem privilégios elevados e token de sessão gerado no arranque para chamadas à API. Restringir as origens permitidas e testar que processos de outros usuários e páginas web não ganham acesso só por estarem na mesma máquina.
 
@@ -37,35 +37,42 @@ O executável desktop inicia o banco local e o back-end, espera o sinal de pront
 ## Modelo e invariantes
 
 - **Obra → edição → exemplar.** Um cadastro apenas com título cria o mínimo necessário para representar a cópia e sua edição de dados incompletos. O mesmo ISBN normalizado ajuda a identificar uma edição. Título igual gera no máximo uma sugestão de correspondência. Cópias da mesma edição são permitidas.
-- **Volume.** Proposta de representação: inteiro positivo para volume numerado, zero para avulso (**Único**) e nulo para desconhecido. Validar os valores no banco e separar o estado desconhecido na API.
+- **Volume.** Três situações, como na tela de edição: não informado, único ou numerado. Proposta de representação: inteiro positivo para numerado, zero para único e nulo para não informado.
+- **Dados do exemplar.** Só o título é obrigatório. Opcionais: autores (um ou mais), tipo (livro, HQ ou mangá), editora, idioma, formato, ISBN, série, volume, capa, coleções, data de aquisição e observações.
 - **Correção.** Distinguir corrigir os dados compartilhados de uma obra ou edição de vincular uma cópia a outra edição. Informar as outras cópias afetadas antes da confirmação.
-- **Estantes.** Um exemplar tem no máximo uma localização. Validar que a prateleira de destino existe e permanece após a edição das dimensões. Mover em lote, reordenar e reduzir com remanejamento são operações atômicas. Excluir uma estante limpa as localizações e mantém as cópias no acervo.
-- **Coleções.** Associação entre coleção e exemplar com ordenação própria e sem associação duplicada. Série é agrupamento editorial.
-- **Empréstimos.** Uma cópia pode ter um empréstimo ativo. Garantir isso no PostgreSQL com índice único parcial por exemplar para linhas ainda ativas. Salvar o nome informado no empréstimo. A devolução encerra o registro. Para dar saída a uma cópia emprestada, registrar o encerramento com o desfecho real e gravar a remoção na mesma transação.
-- **Remoção lógica.** Persistir data e motivo opcional da saída. Consultas do acervo ativo excluem registros removidos. Históricos preservam o vínculo.
-- **Desejos.** Ativo, realizado ou desistido. Confirmar aquisição cria a cópia e marca o desejo realizado na mesma transação, com proteção contra repetir a aquisição por duplo clique ou reenvio.
+- **Coleções.** Nome obrigatório e descrição opcional; pode ficar vazia. Associação entre coleção e exemplar sem duplicidade. Retirar um exemplar da coleção não o remove do acervo. Série é agrupamento editorial.
+- **Empréstimos.** Uma cópia pode ter um empréstimo ativo. Garantir isso no banco com índice único parcial por exemplar para linhas ainda ativas. Campos: destinatário (obrigatório), data do empréstimo, previsão de devolução (opcional) e observação. A situação do empréstimo aberto é derivada da previsão: **No prazo**, **Em atraso** ou **Sem prazo**. A devolução registra data (obrigatória) e observação. Um empréstimo encerrado fica como **Devolvido** ou **Sem devolução**. Para dar saída a uma cópia emprestada, encerrar o empréstimo com o desfecho real e gravar a remoção na mesma transação.
+- **Remoção lógica.** Persistir data da saída, motivo opcional (**Doado**, **Vendido** ou **Perdido**) e observação. Consultas do acervo ativo excluem registros removidos. Históricos preservam o vínculo.
+- **Restauração.** Restaurar devolve o mesmo exemplar ao acervo, com suas informações e histórico. Uma nova compra é outro exemplar.
+- **Desejos.** Pendente, realizado ou desistido. Só o título é obrigatório; opcionais: autores, edição desejada, link de compra e observação. Desejos não contam no acervo. Confirmar aquisição cria a cópia e marca o desejo realizado na mesma transação, com proteção contra repetir a aquisição por duplo clique ou reenvio.
 - **Busca local.** Normalizar ISBN como texto. Começar com busca paginada e insensível a caixa por título. Medir busca por acento e aproximação com dados reais antes de adicionar extensões ou índices especializados.
 - **Capas.** Capa externa é opcional. Proposta: manter capas aceitas em cache local quando a fonte permitir e guardar a referência no banco. A capa de fallback usa cor aleatória escolhida uma vez e reaproveitada entre sessões.
 
-## Catálogo e foto
+## Catálogo
 
 | Candidato | O que avaliar |
 |---|---|
 | Google Books API | Busca de volumes, metadados, identificadores e imagens disponíveis. Verificar chave, cotas e condições de armazenamento no fluxo de distribuição. [10] |
 | Open Library | Busca, dados de obras e edições e acesso a capas. Considerar identificação do cliente, limites e regras de uso. [11] |
-| Tesseract local | Testar reconhecimento de recortes de lombadas e orientação, inicialmente via executável para medir qualidade. Tess4J é uma alternativa de integração via Java/JNA se o teste justificar. [12][13] |
 
 Usar uma interface simples de provedor no módulo de catálogo. Comparar os catálogos com uma amostra própria de livros, HQs e mangás brasileiros, incluindo diferentes volumes e edições. Medir proporção de ISBNs encontrados, acerto de edição, presença de capa e qualidade dos resultados por título. Escolher o primeiro provedor com base na amostra. Cobertura brasileira e disponibilidade de capas permanecem sem validação prática.
-
-No fluxo de foto, testar primeiro recorte manual e rotação de lombadas, depois medir se vale automatizar a separação da imagem. OCR local dispensa assinatura e a foto fica no computador. A consulta externa de metadados é uma ação separada da leitura da foto. Salvar apenas títulos confirmados e manter preenchimento manual mesmo sem reconhecimento. Medir quantos títulos aparecem corretos e quantas correções ainda são necessárias em fotos reais com reflexos, texto vertical e fontes estilizadas.
 
 ## Ordem de validação
 
 1. **Distribuição local:** validar Java 25, Spring Boot e PostgreSQL no Windows limpo. Essa decisão afeta a entrega de todos os fluxos.
 2. **Acervo básico:** migrações, cadastro só pelo título, edição, busca local e remoção lógica.
-3. **Regras transacionais:** empréstimos, devolução, saída de emprestado, aquisição de desejo e movimentação de prateleiras.
-4. **Integrações:** comparar catálogos e testar OCR em fotos reais. Conferir que as indisponibilidades preservam o caminho manual.
+3. **Regras transacionais:** empréstimos, devolução, saída de emprestado, restauração e aquisição de desejo.
+4. **Integrações:** comparar catálogos. Conferir que as indisponibilidades preservam o caminho manual.
 5. **Contrato com o front-end:** fechar DTOs, erros, paginação, arranque e prontidão com base nos fluxos aprovados.
+
+## Depois do MVP
+
+Ideias mantidas para mais tarde, ainda sem tela:
+
+- **Estantes.** Um exemplar tem no máximo uma localização. Validar que a prateleira de destino existe e permanece após a edição das dimensões. Mover em lote, reordenar e reduzir com remanejamento são operações atômicas. Excluir uma estante limpa as localizações e mantém as cópias no acervo.
+- **Cadastro por foto.** OCR local (Tesseract, ou Tess4J se justificar) sobre recortes de lombadas, com revisão manual antes de salvar.
+- **Campos Estado, Localização e Preço** no exemplar.
+- **Ordenação manual** dentro de uma coleção.
 
 ## Referências
 
@@ -80,6 +87,6 @@ No fluxo de foto, testar primeiro recorte manual e rotação de lombadas, depois
 9. [JDK 25 — empacotamento](https://docs.oracle.com/en/java/javase/25/jpackage/packaging-overview.html)
 10. [Google Books — uso da API](https://developers.google.com/books/docs/v1/using)
 11. [Open Library — APIs e limites](https://openlibrary.org/developers/api)
-12. [Tesseract — qualidade do OCR](https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html)
+12. (depois do MVP) [Tesseract — qualidade do OCR](https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html)
 13. [Tess4J — integração Java](https://tess4j.sourceforge.net/)
 
