@@ -84,6 +84,15 @@ class CopyControllerTest extends IntegrationTest {
                 .andExpect(jsonPath("$.message").value("Não foi possível ler o corpo da requisição."));
     }
 
+    @Test
+    void refusesAWrongToken() throws Exception {
+        mockMvc.perform(post("/copies")
+                        .header("Authorization", "Bearer wrong")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isUnauthorized());
+    }
+
     private void assertUnreadableField(String body, String field, String message) throws Exception {
         register(body)
                 .andExpect(status().isBadRequest())

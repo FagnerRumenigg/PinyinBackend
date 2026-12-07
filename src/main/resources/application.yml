@@ -14,3 +14,6 @@ spring:
 server:
   address: 127.0.0.1
   port: ${SERVER_PORT}
+
+pinyin:
+  api-token: ${PINYIN_API_TOKEN}

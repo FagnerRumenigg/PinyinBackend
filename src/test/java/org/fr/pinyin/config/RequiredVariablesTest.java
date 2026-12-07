@@ -14,7 +14,8 @@ class RequiredVariablesTest {
     void acceptsFilledVariables() {
         MockEnvironment environment = new MockEnvironment()
                 .withProperty("PINYIN_DATABASE", "pinyin.db")
-                .withProperty("SERVER_PORT", "8092");
+                .withProperty("SERVER_PORT", "8092")
+                .withProperty("PINYIN_API_TOKEN", "a".repeat(32));
 
         assertThatCode(() -> requiredVariables.verify(environment)).doesNotThrowAnyException();
     }
@@ -25,6 +26,18 @@ class RequiredVariablesTest {
 
         assertThatThrownBy(() -> requiredVariables.verify(environment))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("PINYIN_DATABASE, SERVER_PORT");
+                .hasMessageContaining("PINYIN_DATABASE, SERVER_PORT, PINYIN_API_TOKEN");
+    }
+
+    @Test
+    void rejectsAShortToken() {
+        MockEnvironment environment = new MockEnvironment()
+                .withProperty("PINYIN_DATABASE", "pinyin.db")
+                .withProperty("SERVER_PORT", "8092")
+                .withProperty("PINYIN_API_TOKEN", "a".repeat(31));
+
+        assertThatThrownBy(() -> requiredVariables.verify(environment))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("pelo menos 32");
     }
 }
