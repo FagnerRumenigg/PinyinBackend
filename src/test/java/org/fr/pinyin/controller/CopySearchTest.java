@@ -7,7 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.fr.pinyin.IntegrationTest;
-import org.fr.pinyin.dto.CreateCopyRequest;
+import org.fr.pinyin.dto.CopyRequest;
 import org.fr.pinyin.service.CopyService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -92,7 +92,7 @@ class CopySearchTest extends IntegrationTest {
     }
 
     private void register(String title, String isbn, String series, Integer volume) {
-        service.register(new CreateCopyRequest(
+        service.register(new CopyRequest(
                 title, null, null, null, null, null, isbn, series, volume, null, null));
     }
 

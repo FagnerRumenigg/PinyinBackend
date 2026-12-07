@@ -96,6 +96,16 @@ Os exemplares de uma série ficam juntos, ordenados pelo volume.
 }
 ```
 
+### `GET /copies/{id}`
+
+Devolve todos os dados do exemplar, no mesmo formato da resposta do cadastro.
+
+### `PUT /copies/{id}`
+
+Substitui os dados do exemplar. Usa o mesmo corpo e as mesmas validações do cadastro: um campo opcional ausente ou vazio é apagado. A data de cadastro e a capa não mudam.
+
+Os dois respondem `404` quando o exemplar não existe.
+
 ## Documentos
 
 - [Documento do back-end](docs/BACKEND.md)

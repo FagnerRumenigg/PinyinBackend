@@ -6,7 +6,7 @@ import java.util.List;
 public class Work {
 
     private final Integer id;
-    private final String title;
+    private String title;
     private final List<String> authors = new ArrayList<>();
     private WorkType type;
 
@@ -16,6 +16,10 @@ public class Work {
 
     public Work(Integer id, String title) {
         this.id = id;
+        rename(title);
+    }
+
+    public void rename(String title) {
         this.title = Require.text(title, "O título é obrigatório.");
     }
 

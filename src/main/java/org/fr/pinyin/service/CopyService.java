@@ -9,8 +9,9 @@ import org.fr.pinyin.dto.CopyPageResponse;
 import org.fr.pinyin.dto.CopyResponse;
 import org.fr.pinyin.dto.CopySearchRequest;
 import org.fr.pinyin.dto.CopySummaryResponse;
-import org.fr.pinyin.dto.CreateCopyRequest;
+import org.fr.pinyin.dto.CopyRequest;
 import org.fr.pinyin.entity.CopyEntity;
+import org.fr.pinyin.exception.CopyNotFoundException;
 import org.fr.pinyin.mapper.CopyDtoMapper;
 import org.fr.pinyin.mapper.CopyMapper;
 import org.fr.pinyin.repository.CopyRepository;
@@ -38,8 +39,21 @@ public class CopyService {
     }
 
     @Transactional
-    public CopyResponse register(CreateCopyRequest request) {
+    public CopyResponse register(CopyRequest request) {
         Copy copy = dtoMapper.toDomain(request, coverColorPicker.pick(), clock.instant());
+        CopyEntity saved = repository.save(mapper.toEntity(copy));
+        return dtoMapper.toResponse(mapper.toDomain(saved));
+    }
+
+    @Transactional(readOnly = true)
+    public CopyResponse findById(Integer id) {
+        return dtoMapper.toResponse(load(id));
+    }
+
+    @Transactional
+    public CopyResponse update(Integer id, CopyRequest request) {
+        Copy copy = load(id);
+        dtoMapper.apply(request, copy);
         CopyEntity saved = repository.save(mapper.toEntity(copy));
         return dtoMapper.toResponse(mapper.toDomain(saved));
     }
@@ -57,6 +71,12 @@ public class CopyService {
                 .toList();
         return new CopyPageResponse(
                 items, request.page(), request.size(), page.getTotalElements(), page.getTotalPages());
+    }
+
+    private Copy load(Integer id) {
+        return repository.findById(id)
+                .map(mapper::toDomain)
+                .orElseThrow(() -> new CopyNotFoundException(id));
     }
 
     /** LIKE pattern in which the characters typed by the user have no special meaning. */

@@ -9,11 +9,11 @@ import org.fr.pinyin.domain.WorkType;
 import org.fr.pinyin.dto.validation.ValidIsbn;
 
 /**
- * Only the title is required. Blank optional texts are treated as not informed.
+ * Data of a copy, for registration and edition. Only the title is required. Blank optional texts are treated as not informed.
  *
  * @param volume null when not informed, zero for a single volume, otherwise its number
  */
-public record CreateCopyRequest(
+public record CopyRequest(
         @NotBlank(message = "O título é obrigatório.") String title,
         WorkType type,
         List<@NotBlank(message = "O nome do autor não pode ficar em branco.") String> authors,
@@ -26,7 +26,7 @@ public record CreateCopyRequest(
         @PastOrPresent(message = "A data de aquisição não pode estar no futuro.") LocalDate acquiredOn,
         String notes) {
 
-    public CreateCopyRequest {
+    public CopyRequest {
         authors = authors == null ? List.of() : authors;
         publisher = blankToNull(publisher);
         language = blankToNull(language);
