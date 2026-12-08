@@ -125,6 +125,72 @@ class LoanControllerTest extends IntegrationTest {
                 .andExpect(jsonPath("$", empty()));
     }
 
+    @Test
+    void registersTheReturnAndMovesTheLoanToTheHistory() throws Exception {
+        lend(hobbit, "Ana", TODAY.minusDays(3), null);
+
+        giveBack(hobbit, TODAY.minusDays(4))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[*].field", contains("returnedOn")));
+        giveBack(hobbit, TODAY)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.outcome").value("RETURNED"))
+                .andExpect(jsonPath("$.status", nullValue()));
+        entityManager.flush();
+        giveBack(hobbit, TODAY).andExpect(status().isConflict());
+
+        mockMvc.perform(get("/loans")).andExpect(jsonPath("$.totalElements").value(0));
+        mockMvc.perform(get("/loans/history"))
+                .andExpect(jsonPath("$.items[*].copy.title", contains("O Hobbit")))
+                .andExpect(jsonPath("$.items[0].loan.closedOn").value(TODAY.toString()));
+        lend(hobbit, "Marcos", TODAY, null).andExpect(status().isCreated());
+    }
+
+    @Test
+    void listsOpenLoansByExpectedDateAndFiltersThem() throws Exception {
+        int uzumaki = register("Uzumaki");
+        lend(uzumaki, "Ana", TODAY, null);
+        lend(dune, "Marcos", TODAY, TODAY);
+        lend(hobbit, "Mariana", TODAY.minusDays(9), TODAY.minusDays(1));
+
+        mockMvc.perform(get("/loans"))
+                .andExpect(jsonPath("$.items[*].copy.title", contains("O Hobbit", "Duna", "Uzumaki")))
+                .andExpect(jsonPath("$.items[*].loan.status", contains("OVERDUE", "ON_TIME", "NO_DUE_DATE")));
+        mockMvc.perform(get("/loans").param("status", "ON_TIME"))
+                .andExpect(jsonPath("$.items[*].copy.title", contains("Duna")));
+        mockMvc.perform(get("/loans").param("status", "OVERDUE"))
+                .andExpect(jsonPath("$.items[*].copy.title", contains("O Hobbit")));
+        mockMvc.perform(get("/loans").param("status", "NO_DUE_DATE"))
+                .andExpect(jsonPath("$.items[*].copy.title", contains("Uzumaki")));
+        mockMvc.perform(get("/loans").param("query", "mar"))
+                .andExpect(jsonPath("$.totalElements").value(2));
+        mockMvc.perform(get("/loans").param("query", "duna").param("size", "1"))
+                .andExpect(jsonPath("$.totalPages").value(1));
+        mockMvc.perform(get("/loans").param("status", "LATE")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void filtersTheHistoryByOutcome() throws Exception {
+        lend(hobbit, "Ana", TODAY, null);
+        giveBack(hobbit, TODAY);
+        lend(dune, "Marcos", TODAY, null);
+        remove(dune, TODAY, "NOT_RETURNED");
+        entityManager.flush();
+
+        mockMvc.perform(get("/loans/history"))
+                .andExpect(jsonPath("$.items[*].copy.title", contains("Duna", "O Hobbit")));
+        mockMvc.perform(get("/loans/history").param("outcome", "NOT_RETURNED"))
+                .andExpect(jsonPath("$.items[*].copy.title", contains("Duna")));
+        mockMvc.perform(get("/loans/history").param("query", "ana"))
+                .andExpect(jsonPath("$.items[*].copy.title", contains("O Hobbit")));
+    }
+
+    private ResultActions giveBack(int id, LocalDate returnedOn) throws Exception {
+        return send("/copies/" + id + "/loan/return", """
+                {"returnedOn": "%s"}
+                """.formatted(returnedOn));
+    }
+
     private int register(String title) {
         return copies.register(new CopyRequest(
                 title, null, List.of(), null, null, null, null, null, null, null, null)).id();
