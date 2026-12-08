@@ -30,6 +30,12 @@ Testes:
 ./mvnw verify
 ```
 
+## Cópia de segurança do banco
+
+Quando uma versão nova precisa alterar um banco que já existe, ele é copiado antes para a pasta `backups`, ao lado do arquivo do banco (no app instalado, `%APPDATA%\Bibliotecaackups`). O nome traz a data (UTC) e a versão do esquema, por exemplo `pinyin-20261208-153000-000-v2.db`, e ficam as 3 cópias mais recentes. Se a cópia falhar, o banco não é alterado e a aplicação não sobe.
+
+Para restaurar: feche o aplicativo, apague `pinyin.db-wal` e `pinyin.db-shm`, se existirem, e substitua o `pinyin.db` pela cópia.
+
 ## API
 
 Toda requisição precisa do cabeçalho `Authorization: Bearer <PINYIN_API_TOKEN>`. Sem ele, ou com outro valor, a resposta é `401`. No app instalado, o processo desktop gera o token a cada abertura.
