@@ -63,7 +63,7 @@ public class CopyService {
         String query = request.query();
         String isbn = Isbn.isValid(query) ? new Isbn(query).value() : null;
         Page<CopyEntity> page = repository.search(
-                containing(SearchText.normalize(query)), isbn, PageRequest.of(request.page(), request.size()));
+                LikePattern.containing(SearchText.normalize(query)), isbn, PageRequest.of(request.page(), request.size()));
 
         List<CopySummaryResponse> items = page.getContent().stream()
                 .map(mapper::toDomain)
@@ -77,11 +77,5 @@ public class CopyService {
         return repository.findById(id)
                 .map(mapper::toDomain)
                 .orElseThrow(() -> new CopyNotFoundException(id));
-    }
-
-    /** LIKE pattern in which the characters typed by the user have no special meaning. */
-    private String containing(String text) {
-        String literal = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
-        return "%" + literal + "%";
     }
 }
