@@ -100,6 +100,7 @@ class RemovalControllerTest extends IntegrationTest {
 
         mockMvc.perform(get("/copies").param("query", "hobbit"))
                 .andExpect(jsonPath("$.items[0].id").value(hobbit));
+        mockMvc.perform(get("/removals")).andExpect(jsonPath("$.items", empty()));
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT count(*) FROM copy_removal WHERE restored_at IS NOT NULL", Integer.class))
                 .isOne();
@@ -153,6 +154,24 @@ class RemovalControllerTest extends IntegrationTest {
         restore(UNKNOWN_ID).andExpect(status().isNotFound());
     }
 
+    @Test
+    void listsTheDeparturesWithFilterSearchAndOrder() throws Exception {
+        remove(hobbit, DONATED);
+        remove(dune, """
+                {"removedOn": "2026-10-02", "reason": "SOLD"}
+                """);
+
+        departures("sort", "RECENT").andExpect(jsonPath("$.items[*].copy.title", contains("O Hobbit", "Duna")));
+        departures("sort", "OLDEST").andExpect(jsonPath("$.items[*].copy.title", contains("Duna", "O Hobbit")));
+        departures("sort", "TITLE").andExpect(jsonPath("$.items[*].copy.title", contains("Duna", "O Hobbit")));
+        departures("reason", "SOLD")
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.items[0].removal.removedOn").value("2026-10-02"));
+        departures("query", "HOBB").andExpect(jsonPath("$.items[*].copy.title", contains("O Hobbit")));
+        departures("size", "1").andExpect(jsonPath("$.totalPages").value(2));
+        departures("reason", "STOLEN").andExpect(status().isBadRequest());
+    }
+
     private int register(String title, String series) {
         return copies.register(new CopyRequest(
                         title, null, List.of(), null, null, null, null, series, null, null, null))
@@ -166,5 +185,9 @@ class RemovalControllerTest extends IntegrationTest {
 
     private ResultActions restore(int id) throws Exception {
         return mockMvc.perform(delete("/copies/{id}/removal", id));
+    }
+
+    private ResultActions departures(String parameter, String value) throws Exception {
+        return mockMvc.perform(get("/removals").param(parameter, value));
     }
 }
