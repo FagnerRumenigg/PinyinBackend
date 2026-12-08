@@ -56,6 +56,12 @@ public class ApiExceptionHandler {
         return new ErrorResponse(exception.getMessage(), List.of());
     }
 
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleWrongState(CopyStateException exception) {
+        return new ErrorResponse(exception.getMessage(), List.of());
+    }
+
     private ErrorResponse.InvalidField toInvalidField(FieldError error) {
         String message = error.isBindingFailure() ? INVALID_VALUE : error.getDefaultMessage();
         return new ErrorResponse.InvalidField(error.getField(), message);

@@ -10,10 +10,15 @@ import org.fr.pinyin.dto.CopyResponse;
 import org.fr.pinyin.dto.CopySearchRequest;
 import org.fr.pinyin.dto.CopySummaryResponse;
 import org.fr.pinyin.dto.CopyRequest;
+import org.fr.pinyin.dto.RemovalResponse;
 import org.fr.pinyin.entity.CopyEntity;
 import org.fr.pinyin.exception.CopyNotFoundException;
+import org.fr.pinyin.exception.CopyRemovedException;
 import org.fr.pinyin.mapper.CopyDtoMapper;
 import org.fr.pinyin.mapper.CopyMapper;
+import org.fr.pinyin.mapper.RemovalDtoMapper;
+import org.fr.pinyin.mapper.RemovalMapper;
+import org.fr.pinyin.repository.CopyRemovalRepository;
 import org.fr.pinyin.repository.CopyRepository;
 import org.fr.pinyin.repository.CopySorting;
 import org.springframework.data.domain.Page;
@@ -29,14 +34,21 @@ public class CopyService {
     private final CopyDtoMapper dtoMapper;
     private final CoverColorPicker coverColorPicker;
     private final Clock clock;
+    private final CopyRemovalRepository removals;
+    private final RemovalMapper removalMapper;
+    private final RemovalDtoMapper removalDtoMapper;
 
     public CopyService(CopyRepository repository, CopyMapper mapper, CopyDtoMapper dtoMapper,
-            CoverColorPicker coverColorPicker, Clock clock) {
+            CoverColorPicker coverColorPicker, Clock clock, CopyRemovalRepository removals,
+            RemovalMapper removalMapper, RemovalDtoMapper removalDtoMapper) {
         this.repository = repository;
         this.mapper = mapper;
         this.dtoMapper = dtoMapper;
         this.coverColorPicker = coverColorPicker;
         this.clock = clock;
+        this.removals = removals;
+        this.removalMapper = removalMapper;
+        this.removalDtoMapper = removalDtoMapper;
     }
 
     @Transactional
@@ -48,12 +60,20 @@ public class CopyService {
 
     @Transactional(readOnly = true)
     public CopyResponse findById(Integer id) {
-        return dtoMapper.toResponse(load(id));
+        Copy copy = load(id);
+        RemovalResponse removal = removals.findByCopyIdAndRestoredAtIsNull(id)
+                .map(removalMapper::toDomain)
+                .map(removalDtoMapper::toResponse)
+                .orElse(null);
+        return dtoMapper.toResponse(copy, removal);
     }
 
     @Transactional
     public CopyResponse update(Integer id, CopyRequest request) {
         Copy copy = load(id);
+        if (removals.existsByCopyIdAndRestoredAtIsNull(id)) {
+            throw new CopyRemovedException(id);
+        }
         dtoMapper.apply(request, copy);
         CopyEntity saved = repository.save(mapper.toEntity(copy));
         return dtoMapper.toResponse(mapper.toDomain(saved));

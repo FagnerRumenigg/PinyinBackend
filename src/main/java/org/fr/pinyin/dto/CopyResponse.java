@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 import org.fr.pinyin.domain.WorkType;
 
+/** @param removal null while the copy is in the collection */
 public record CopyResponse(
         Integer id,
         String title,
@@ -19,5 +20,6 @@ public record CopyResponse(
         LocalDate acquiredOn,
         String notes,
         String fallbackCoverColor,
-        Instant createdAt) {
+        Instant createdAt,
+        RemovalResponse removal) {
 }
