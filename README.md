@@ -75,8 +75,9 @@ Lista e busca exemplares. Todos os parâmetros são opcionais.
 | `query` | Parte do título (ignora maiúsculas e acentos) ou ISBN completo | todos |
 | `page` | Página, a partir de 0 | 0 |
 | `size` | Itens por página, de 1 a 100 | 24 |
+| `sort` | `SHELF`, `TITLE`, `TITLE_DESC` ou `NEWEST` | `SHELF` |
 
-Os exemplares de uma série ficam juntos, ordenados pelo volume.
+Na ordem `SHELF`, os exemplares de uma série ficam juntos, ordenados pelo volume. `TITLE` e `TITLE_DESC` ordenam pelo título (A–Z e Z–A) e `NEWEST` traz primeiro os últimos cadastrados.
 
 ```json
 {
