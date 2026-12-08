@@ -32,6 +32,7 @@ public class RemovalService {
 
     private final CopyRepository copies;
     private final CopyRemovalRepository removals;
+    private final LoanService loans;
     private final CopyMapper copyMapper;
     private final CopyDtoMapper copyDtoMapper;
     private final RemovalMapper mapper;
@@ -39,9 +40,11 @@ public class RemovalService {
     private final Clock clock;
 
     public RemovalService(CopyRepository copies, CopyRemovalRepository removals, CopyMapper copyMapper,
-            CopyDtoMapper copyDtoMapper, RemovalMapper mapper, RemovalDtoMapper dtoMapper, Clock clock) {
+            CopyDtoMapper copyDtoMapper, RemovalMapper mapper, RemovalDtoMapper dtoMapper, Clock clock,
+            LoanService loans) {
         this.copies = copies;
         this.removals = removals;
+        this.loans = loans;
         this.copyMapper = copyMapper;
         this.copyDtoMapper = copyDtoMapper;
         this.mapper = mapper;
@@ -55,6 +58,8 @@ public class RemovalService {
         if (removals.existsByCopyIdAndRestoredAtIsNull(copyId)) {
             throw new CopyRemovedException(copyId);
         }
+        // Same transaction: the loan is closed only if the copy really leaves
+        loans.closeForRemoval(copyId, request.loanOutcome(), request.removedOn());
         Removal removal = dtoMapper.toDomain(request);
         removals.save(mapper.toEntity(removal, copy));
         return dtoMapper.toResponse(removal);

@@ -5,7 +5,10 @@ import java.time.LocalDate;
 import java.util.List;
 import org.fr.pinyin.domain.WorkType;
 
-/** @param removal null while the copy is in the collection */
+/**
+ * @param removal null while the copy is in the collection
+ * @param loan    the open loan, null while the copy is not lent
+ */
 public record CopyResponse(
         Integer id,
         String title,
@@ -21,5 +24,6 @@ public record CopyResponse(
         String notes,
         String fallbackCoverColor,
         Instant createdAt,
-        RemovalResponse removal) {
+        RemovalResponse removal,
+        LoanResponse loan) {
 }

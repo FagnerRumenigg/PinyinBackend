@@ -51,6 +51,14 @@ public class ApiExceptionHandler {
     }
 
     @ExceptionHandler
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleBrokenRule(InvalidFieldException exception) {
+        ErrorResponse.InvalidField field =
+                new ErrorResponse.InvalidField(exception.getField(), exception.getMessage());
+        return new ErrorResponse(INVALID_FIELDS, List.of(field));
+    }
+
+    @ExceptionHandler
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleNotFound(CopyNotFoundException exception) {
         return new ErrorResponse(exception.getMessage(), List.of());
