@@ -147,6 +147,8 @@ Tira o exemplar do acervo, sem apagá-lo. Só `removedOn` é obrigatório e não
 
 `reason`: `DONATED`, `SOLD` ou `LOST`.
 
+Se o exemplar estiver emprestado, `loanOutcome` (`RETURNED` ou `NOT_RETURNED`) é obrigatório, e o empréstimo é encerrado junto com a saída.
+
 Responde `201`. O exemplar deixa de aparecer na listagem, na busca e nas séries, mas `GET /copies/{id}` continua a abri-lo, com o campo `removal` preenchido (nos demais ele é `null`).
 
 ### `DELETE /copies/{id}/removal`
@@ -168,6 +170,35 @@ Histórico dos exemplares que saíram e não foram restaurados. Todos os parâme
 | `sort` | `RECENT`, `OLDEST` ou `TITLE` | `RECENT` |
 
 Cada item traz `copy` (o mesmo resumo da listagem) e `removal` (`removedOn`, `reason`, `note`), além de `page`, `size`, `totalElements` e `totalPages`.
+
+### `POST /copies/{id}/loan`
+
+Empresta o exemplar. `recipient` e `lentOn` são obrigatórios; a data não pode ser futura e a previsão não pode ser anterior a ela.
+
+```json
+{ "recipient": "Mariana", "lentOn": "2026-12-01", "dueOn": "2026-12-20", "note": "Cuidado com a sobrecapa." }
+```
+
+Responde `201`, ou `409` se o exemplar já estiver emprestado ou fora do acervo. `GET /copies/{id}` traz o empréstimo aberto no campo `loan` (nos demais ele é `null`).
+
+### `POST /copies/{id}/loan/return`
+
+Registra a devolução: `returnedOn` (obrigatório) e `note`. Responde `200`, ou `409` se não estiver emprestado.
+
+### `GET /loans` e `GET /loans/history`
+
+Empréstimos em aberto e encerrados. Todos os parâmetros são opcionais: `query` (título ou pessoa), `page` e `size` (padrão 10).
+
+| Lista | Filtro | Ordem |
+|---|---|---|
+| `/loans` | `status`: `ON_TIME`, `OVERDUE` ou `NO_DUE_DATE` | previsão mais antiga primeiro, sem prazo por último |
+| `/loans/history` | `outcome`: `RETURNED` ou `NOT_RETURNED` | encerrados mais recentes primeiro |
+
+Cada item traz `copy` e `loan`. O empréstimo fica `OVERDUE` a partir do dia seguinte à previsão.
+
+### `GET /loans/recipients`
+
+Até 5 nomes já usados que contenham `query`, sem repetir.
 
 ## Documentos
 
