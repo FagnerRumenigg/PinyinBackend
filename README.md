@@ -109,6 +109,27 @@ Substitui os dados do exemplar. Usa o mesmo corpo e as mesmas validações do ca
 
 Os dois respondem `404` quando o exemplar não existe.
 
+### `GET /series`
+
+Lista as séries salvas, em ordem alfabética (no máximo 20). O parâmetro opcional `query` filtra por parte do nome, ignorando maiúsculas e acentos.
+
+Cada série traz os dados do último exemplar cadastrado nela, para preencher o próximo volume:
+
+```json
+[
+  {
+    "name": "Locke & Key",
+    "authors": ["Joe Hill", "Gabriel Rodríguez"],
+    "type": "COMIC",
+    "publisher": "Panini",
+    "language": "Português",
+    "format": "Capa dura"
+  }
+]
+```
+
+Sem séries correspondentes, responde `200` com uma lista vazia.
+
 ## Documentos
 
 - [Documento do back-end](docs/BACKEND.md)
