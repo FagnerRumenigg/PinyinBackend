@@ -137,6 +137,38 @@ Cada série traz os dados do último exemplar cadastrado nela, para preencher o 
 
 Sem séries correspondentes, responde `200` com uma lista vazia.
 
+### `POST /copies/{id}/removal`
+
+Tira o exemplar do acervo, sem apagá-lo. Só `removedOn` é obrigatório e não pode ser futuro.
+
+```json
+{ "removedOn": "2026-11-17", "reason": "DONATED", "note": "Para a biblioteca do bairro." }
+```
+
+`reason`: `DONATED`, `SOLD` ou `LOST`.
+
+Responde `201`. O exemplar deixa de aparecer na listagem, na busca e nas séries, mas `GET /copies/{id}` continua a abri-lo, com o campo `removal` preenchido (nos demais ele é `null`).
+
+### `DELETE /copies/{id}/removal`
+
+Restaura o mesmo exemplar ao acervo e responde `204`. O registro da saída continua no banco.
+
+Remover ou editar um exemplar que já saiu, ou restaurar um que está no acervo, responde `409`.
+
+### `GET /removals`
+
+Histórico dos exemplares que saíram e não foram restaurados. Todos os parâmetros são opcionais.
+
+| Parâmetro | Descrição | Padrão |
+|---|---|---|
+| `query` | Parte do título (ignora maiúsculas e acentos) | todos |
+| `reason` | `DONATED`, `SOLD` ou `LOST` | todos |
+| `page` | Página, a partir de 0 | 0 |
+| `size` | Itens por página, de 1 a 100 | 10 |
+| `sort` | `RECENT`, `OLDEST` ou `TITLE` | `RECENT` |
+
+Cada item traz `copy` (o mesmo resumo da listagem) e `removal` (`removedOn`, `reason`, `note`), além de `page`, `size`, `totalElements` e `totalPages`.
+
 ## Documentos
 
 - [Documento do back-end](docs/BACKEND.md)
