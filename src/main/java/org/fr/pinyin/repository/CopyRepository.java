@@ -11,13 +11,12 @@ import org.springframework.data.repository.query.Param;
 
 public interface CopyRepository extends JpaRepository<CopyEntity, Integer> {
 
-    /** Copies of a series stay together, ordered by volume. */
+    /** The order comes with the page, see {@link CopySorting}. */
     @Query(value = """
             select copy from CopyEntity copy
             join fetch copy.edition edition
             join fetch edition.work work
             where work.searchTitle like :titlePattern escape '\\' or edition.isbn = :isbn
-            order by coalesce(edition.searchSeries, work.searchTitle), edition.volume, work.searchTitle, copy.id
             """,
             countQuery = """
             select count(copy) from CopyEntity copy
