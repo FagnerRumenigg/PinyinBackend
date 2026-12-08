@@ -73,6 +73,32 @@ class CopySearchTest extends IntegrationTest {
     }
 
     @Test
+    void sortsByTitleBothWaysIgnoringSeries() throws Exception {
+        search("sort", "TITLE")
+                .andExpect(jsonPath("$.items[*].title", contains(
+                        "100% Amor", "Bem-vindo a Lovecraft", "Chaves: volume dois", "Épico de Gilgamés", "Zumbis")));
+        search("sort", "TITLE_DESC")
+                .andExpect(jsonPath("$.items[*].title", contains(
+                        "Zumbis", "Épico de Gilgamés", "Chaves: volume dois", "Bem-vindo a Lovecraft", "100% Amor")));
+    }
+
+    @Test
+    void sortsTheLastRegisteredFirstAcrossPages() throws Exception {
+        search("sort", "NEWEST", "size", "2")
+                .andExpect(jsonPath("$.items[*].title", contains("100% Amor", "Bem-vindo a Lovecraft")));
+        search("sort", "NEWEST", "size", "2", "page", "1")
+                .andExpect(jsonPath("$.items[*].title", contains("Chaves: volume dois", "Épico de Gilgamés")));
+    }
+
+    @Test
+    void rejectsAnUnknownOrder() throws Exception {
+        search("sort", "PRICE")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value("sort"))
+                .andExpect(jsonPath("$.fields[0].message").value("Valor inválido."));
+    }
+
+    @Test
     void returnsAnEmptyPageWhenNothingMatches() throws Exception {
         search("query", "inexistente")
                 .andExpect(status().isOk())

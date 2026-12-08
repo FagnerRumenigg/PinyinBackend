@@ -15,6 +15,7 @@ import org.fr.pinyin.exception.CopyNotFoundException;
 import org.fr.pinyin.mapper.CopyDtoMapper;
 import org.fr.pinyin.mapper.CopyMapper;
 import org.fr.pinyin.repository.CopyRepository;
+import org.fr.pinyin.repository.CopySorting;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -63,7 +64,7 @@ public class CopyService {
         String query = request.query();
         String isbn = Isbn.isValid(query) ? new Isbn(query).value() : null;
         Page<CopyEntity> page = repository.search(
-                LikePattern.containing(SearchText.normalize(query)), isbn, PageRequest.of(request.page(), request.size()));
+                LikePattern.containing(SearchText.normalize(query)), isbn, PageRequest.of(request.page(), request.size(), CopySorting.of(request.sort())));
 
         List<CopySummaryResponse> items = page.getContent().stream()
                 .map(mapper::toDomain)
