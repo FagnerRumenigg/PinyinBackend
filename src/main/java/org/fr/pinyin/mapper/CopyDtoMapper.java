@@ -10,6 +10,7 @@ import org.fr.pinyin.domain.Work;
 import org.fr.pinyin.dto.CopyResponse;
 import org.fr.pinyin.dto.CopySummaryResponse;
 import org.fr.pinyin.dto.CopyRequest;
+import org.fr.pinyin.dto.SeriesResponse;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -68,6 +69,19 @@ public class CopyDtoMapper {
                 details.volume().number(),
                 isbnValue(details),
                 edition.getFallbackCoverColor());
+    }
+
+    public SeriesResponse toSeries(Copy copy) {
+        Edition edition = copy.getEdition();
+        Work work = edition.getWork();
+        EditionDetails details = edition.getDetails();
+        return new SeriesResponse(
+                details.series(),
+                work.getAuthors(),
+                work.getType(),
+                details.publisher(),
+                details.language(),
+                details.format());
     }
 
     private String isbnValue(EditionDetails details) {
