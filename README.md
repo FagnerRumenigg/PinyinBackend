@@ -56,12 +56,14 @@ Cadastra um exemplar. Só `title` é obrigatório.
   "series": "Uzumaki",
   "volume": 0,
   "acquiredOn": "2026-11-20",
-  "notes": "Presente"
+  "notes": "Presente",
+  "collectionIds": [1]
 }
 ```
 
 - `type`: `BOOK`, `COMIC` ou `MANGA`.
 - `volume`: ausente = não informado, `0` = único, `1` em diante = numerado.
+- `collectionIds`: coleções em que o exemplar fica. Ausente, não altera as coleções; `[]` retira de todas.
 
 Responde `201` com o exemplar criado, ou `400` com os campos inválidos:
 
@@ -82,6 +84,9 @@ Lista e busca exemplares. Todos os parâmetros são opcionais.
 | `page` | Página, a partir de 0 | 0 |
 | `size` | Itens por página, de 1 a 100 | 24 |
 | `sort` | `SHELF`, `TITLE`, `TITLE_DESC` ou `NEWEST` | `SHELF` |
+| `collectionId` | Só os exemplares desta coleção | — |
+| `excludedCollectionId` | Só os que não estão nesta coleção | — |
+| `searchAuthors` | `true` para `query` também procurar no nome dos autores | `false` |
 
 Na ordem `SHELF`, os exemplares de uma série ficam juntos, ordenados pelo volume. `TITLE` e `TITLE_DESC` ordenam pelo título (A–Z e Z–A) e `NEWEST` traz primeiro os últimos cadastrados.
 
@@ -96,7 +101,9 @@ Na ordem `SHELF`, os exemplares de uma série ficam juntos, ordenados pelo volum
       "series": "Uzumaki",
       "volume": 0,
       "isbn": "9788595084742",
-      "fallbackCoverColor": "#214E32"
+      "fallbackCoverColor": "#214E32",
+      "lent": false,
+      "collections": [{ "id": 1, "name": "Favoritos" }]
     }
   ],
   "page": 0,
@@ -108,11 +115,11 @@ Na ordem `SHELF`, os exemplares de uma série ficam juntos, ordenados pelo volum
 
 ### `GET /copies/{id}`
 
-Devolve todos os dados do exemplar, no mesmo formato da resposta do cadastro.
+Devolve todos os dados do exemplar, no mesmo formato da resposta do cadastro, incluindo `collections`.
 
 ### `PUT /copies/{id}`
 
-Substitui os dados do exemplar. Usa o mesmo corpo e as mesmas validações do cadastro: um campo opcional ausente ou vazio é apagado. A data de cadastro e a capa não mudam.
+Substitui os dados do exemplar. Usa o mesmo corpo e as mesmas validações do cadastro: um campo opcional ausente ou vazio é apagado (menos `collectionIds`, que ausente não muda nada). A data de cadastro e a capa não mudam.
 
 Os dois respondem `404` quando o exemplar não existe.
 
@@ -209,6 +216,38 @@ Cada item traz `copy` e `loan`. O empréstimo fica `OVERDUE` a partir do dia seg
 ### `GET /loans/recipients`
 
 Até 5 nomes já usados que contenham `query`, sem repetir.
+
+### `GET /collections`
+
+Lista as coleções. `query` filtra por parte do nome, ignorando maiúsculas e acentos; `sort` aceita `NAME` (padrão), `NAME_DESC` ou `NEWEST`.
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Favoritos",
+    "description": "As histórias que ficaram comigo.",
+    "copyCount": 8,
+    "preview": []
+  }
+]
+```
+
+`preview` traz até 3 exemplares, no formato da listagem, os últimos cadastrados primeiro. Quem saiu do acervo não aparece nem conta; ao ser restaurado, volta.
+
+### `POST /collections`, `GET`, `PUT` e `DELETE /collections/{id}`
+
+Corpo: `name` (obrigatório e sem repetir, ignorando maiúsculas e acentos) e `description`. Criar responde `201`; excluir responde `204` e apaga só a coleção, os exemplares ficam. Os exemplares de uma coleção são listados em `GET /copies?collectionId={id}`.
+
+### `POST /collections/{id}/copies` e `POST /collections/{id}/copies/removal`
+
+Colocam exemplares na coleção, sem repetir, ou os retiram dela sem removê-los do acervo.
+
+```json
+{ "copyIds": [1, 2] }
+```
+
+Respondem a coleção atualizada. Colocar um exemplar fora do acervo responde `409`.
 
 ## Documentos
 
