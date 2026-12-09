@@ -10,6 +10,7 @@ import org.fr.pinyin.domain.Work;
 import org.fr.pinyin.dto.CopyResponse;
 import org.fr.pinyin.dto.CopySummaryResponse;
 import org.fr.pinyin.dto.CopyRequest;
+import org.fr.pinyin.dto.LoanResponse;
 import org.fr.pinyin.dto.RemovalResponse;
 import org.fr.pinyin.dto.SeriesResponse;
 import org.springframework.stereotype.Component;
@@ -36,12 +37,12 @@ public class CopyDtoMapper {
         copy.annotate(request.notes());
     }
 
-    /** A copy that is in the collection. */
+    /** A copy that is in the collection and not lent. */
     public CopyResponse toResponse(Copy copy) {
-        return toResponse(copy, null);
+        return toResponse(copy, null, null);
     }
 
-    public CopyResponse toResponse(Copy copy, RemovalResponse removal) {
+    public CopyResponse toResponse(Copy copy, RemovalResponse removal, LoanResponse loan) {
         Edition edition = copy.getEdition();
         Work work = edition.getWork();
         EditionDetails details = edition.getDetails();
@@ -60,7 +61,8 @@ public class CopyDtoMapper {
                 copy.getNotes(),
                 edition.getFallbackCoverColor(),
                 copy.getCreatedAt(),
-                removal);
+                removal,
+                loan);
     }
 
     public CopySummaryResponse toSummary(Copy copy) {

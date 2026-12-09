@@ -9,6 +9,7 @@ public class ClockConfig {
 
     @Bean
     Clock clock() {
-        return Clock.systemUTC();
+        // The zone tells which day is today for the person using the application
+        return Clock.systemDefaultZone();
     }
 }
