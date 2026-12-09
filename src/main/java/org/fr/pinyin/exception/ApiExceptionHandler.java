@@ -65,6 +65,12 @@ public class ApiExceptionHandler {
     }
 
     @ExceptionHandler
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleNotFound(CollectionNotFoundException exception) {
+        return new ErrorResponse(exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler
     @ResponseStatus(HttpStatus.CONFLICT)
     public ErrorResponse handleWrongState(CopyStateException exception) {
         return new ErrorResponse(exception.getMessage(), List.of());
