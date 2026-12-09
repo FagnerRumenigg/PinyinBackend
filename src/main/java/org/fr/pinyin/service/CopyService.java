@@ -109,6 +109,7 @@ public class CopyService {
                 request.searchAuthors() ? worksByAuthorsMatching(part) : List.of(),
                 request.collectionId(),
                 request.excludedCollectionId(),
+                request.lent(),
                 PageRequest.of(request.page(), request.size(), CopySorting.of(request.sort())));
 
         return new CopyPageResponse(

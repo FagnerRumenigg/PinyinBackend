@@ -28,6 +28,13 @@ public interface CopyRepository extends JpaRepository<CopyEntity, Integer> {
             and (:excludedCollectionId is null or not exists (
                 select excluded.id from CopyCollectionEntity excluded join excluded.copies other
                 where excluded.id = :excludedCollectionId and other = copy))
+            and (:lent is null
+                or (:lent = true and exists (
+                    select loan.id from LoanEntity loan
+                    where loan.copy = copy and loan.closedOn is null))
+                or (:lent = false and not exists (
+                    select loan.id from LoanEntity loan
+                    where loan.copy = copy and loan.closedOn is null)))
             and
             """ + IN_COLLECTION;
 
@@ -48,6 +55,7 @@ public interface CopyRepository extends JpaRepository<CopyEntity, Integer> {
             @Param("authorWorkIds") List<Integer> authorWorkIds,
             @Param("collectionId") Integer collectionId,
             @Param("excludedCollectionId") Integer excludedCollectionId,
+            @Param("lent") Boolean lent,
             Pageable pageable);
 
     @Query("select new org.fr.pinyin.repository.AuthorCredit(work.id, author) from WorkEntity work join work.authors author")

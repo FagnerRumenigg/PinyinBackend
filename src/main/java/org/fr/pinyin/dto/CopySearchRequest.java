@@ -12,6 +12,7 @@ import org.fr.pinyin.domain.CopyOrder;
  * @param sort                 order of the list, by default the one of the shelf
  * @param collectionId         only the copies of this collection
  * @param excludedCollectionId only the copies that are not in this collection
+ * @param lent                 true for only the lent copies, false for only the ones on the shelf
  * @param searchAuthors        the query may also be part of the name of an author
  */
 public record CopySearchRequest(
@@ -22,6 +23,7 @@ public record CopySearchRequest(
         CopyOrder sort,
         Integer collectionId,
         Integer excludedCollectionId,
+        Boolean lent,
         Boolean searchAuthors) {
 
     private static final int FIRST_PAGE = 0;
