@@ -137,6 +137,16 @@ Cada série traz os dados do último exemplar cadastrado nela, para preencher o 
 
 Sem séries correspondentes, responde `200` com uma lista vazia.
 
+### `GET /suggestions`
+
+Lista os valores já salvos em um campo, para escolher em vez de digitar de novo (no máximo 20). `field` é obrigatório: `PUBLISHER`, `LANGUAGE`, `FORMAT` ou `AUTHOR`. O parâmetro opcional `query` filtra por parte do valor, ignorando maiúsculas e acentos.
+
+```json
+["Panini", "Devir"]
+```
+
+Cada valor aparece uma vez, como foi escrito por último, e os dos exemplares mais recentes vêm primeiro. Exemplares que saíram do acervo também contam.
+
 ### `POST /copies/{id}/removal`
 
 Tira o exemplar do acervo, sem apagá-lo. Só `removedOn` é obrigatório e não pode ser futuro.
