@@ -2,13 +2,16 @@ package org.fr.pinyin.service;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.fr.pinyin.domain.Copy;
 import org.fr.pinyin.domain.Isbn;
 import org.fr.pinyin.domain.SearchText;
+import org.fr.pinyin.dto.CollectionNameResponse;
 import org.fr.pinyin.dto.CopyPageResponse;
 import org.fr.pinyin.dto.CopyResponse;
 import org.fr.pinyin.dto.CopySearchRequest;
-import org.fr.pinyin.dto.CopySummaryResponse;
+import org.fr.pinyin.dto.ListedCopyResponse;
 import org.fr.pinyin.dto.CopyRequest;
 import org.fr.pinyin.dto.LoanResponse;
 import org.fr.pinyin.dto.RemovalResponse;
@@ -21,6 +24,7 @@ import org.fr.pinyin.mapper.LoanDtoMapper;
 import org.fr.pinyin.mapper.LoanMapper;
 import org.fr.pinyin.mapper.RemovalDtoMapper;
 import org.fr.pinyin.mapper.RemovalMapper;
+import org.fr.pinyin.repository.AuthorCredit;
 import org.fr.pinyin.repository.CopyRemovalRepository;
 import org.fr.pinyin.repository.CopyRepository;
 import org.fr.pinyin.repository.CopySorting;
@@ -44,11 +48,12 @@ public class CopyService {
     private final LoanRepository loans;
     private final LoanMapper loanMapper;
     private final LoanDtoMapper loanDtoMapper;
+    private final CopyMembership membership;
 
     public CopyService(CopyRepository repository, CopyMapper mapper, CopyDtoMapper dtoMapper,
             CoverColorPicker coverColorPicker, Clock clock, CopyRemovalRepository removals,
             RemovalMapper removalMapper, RemovalDtoMapper removalDtoMapper, LoanRepository loans,
-            LoanMapper loanMapper, LoanDtoMapper loanDtoMapper) {
+            LoanMapper loanMapper, LoanDtoMapper loanDtoMapper, CopyMembership membership) {
         this.repository = repository;
         this.mapper = mapper;
         this.dtoMapper = dtoMapper;
@@ -60,13 +65,15 @@ public class CopyService {
         this.loans = loans;
         this.loanMapper = loanMapper;
         this.loanDtoMapper = loanDtoMapper;
+        this.membership = membership;
     }
 
     @Transactional
     public CopyResponse register(CopyRequest request) {
         Copy copy = dtoMapper.toDomain(request, coverColorPicker.pick(), clock.instant());
         CopyEntity saved = repository.save(mapper.toEntity(copy));
-        return dtoMapper.toResponse(mapper.toDomain(saved));
+        membership.choose(saved, request.collectionIds());
+        return dtoMapper.toResponse(mapper.toDomain(saved), null, null, membership.of(saved.getId()));
     }
 
     @Transactional(readOnly = true)
@@ -76,7 +83,7 @@ public class CopyService {
                 .map(removalMapper::toDomain)
                 .map(removalDtoMapper::toResponse)
                 .orElse(null);
-        return dtoMapper.toResponse(copy, removal, openLoan(id));
+        return dtoMapper.toResponse(copy, removal, openLoan(id), membership.of(id));
     }
 
     @Transactional
@@ -87,22 +94,46 @@ public class CopyService {
         }
         dtoMapper.apply(request, copy);
         CopyEntity saved = repository.save(mapper.toEntity(copy));
-        return dtoMapper.toResponse(mapper.toDomain(saved), null, openLoan(id));
+        membership.choose(saved, request.collectionIds());
+        return dtoMapper.toResponse(mapper.toDomain(saved), null, openLoan(id), membership.of(id));
     }
 
     @Transactional(readOnly = true)
     public CopyPageResponse search(CopySearchRequest request) {
         String query = request.query();
         String isbn = Isbn.isValid(query) ? new Isbn(query).value() : null;
+        String part = SearchText.normalize(query);
         Page<CopyEntity> page = repository.search(
-                LikePattern.containing(SearchText.normalize(query)), isbn, PageRequest.of(request.page(), request.size(), CopySorting.of(request.sort())));
+                LikePattern.containing(part),
+                isbn,
+                request.searchAuthors() ? worksByAuthorsMatching(part) : List.of(),
+                request.collectionId(),
+                request.excludedCollectionId(),
+                PageRequest.of(request.page(), request.size(), CopySorting.of(request.sort())));
 
-        List<CopySummaryResponse> items = page.getContent().stream()
-                .map(mapper::toDomain)
-                .map(dtoMapper::toSummary)
-                .toList();
         return new CopyPageResponse(
-                items, request.page(), request.size(), page.getTotalElements(), page.getTotalPages());
+                list(page.getContent()), request.page(), request.size(), page.getTotalElements(),
+                page.getTotalPages());
+    }
+
+    private List<ListedCopyResponse> list(List<CopyEntity> copies) {
+        List<Integer> ids = copies.stream().map(CopyEntity::getId).toList();
+        Set<Integer> lent = loans.findLentAmong(ids);
+        Map<Integer, List<CollectionNameResponse>> collections = membership.of(ids);
+        return copies.stream()
+                .map(mapper::toDomain)
+                .map(copy -> dtoMapper.toListed(
+                        copy, lent.contains(copy.getId()), collections.getOrDefault(copy.getId(), List.of())))
+                .toList();
+    }
+
+    /** Author names are compared here, because the database cannot ignore their accents. */
+    private List<Integer> worksByAuthorsMatching(String part) {
+        return repository.findAuthorCredits().stream()
+                .filter(credit -> SearchText.normalize(credit.author()).contains(part))
+                .map(AuthorCredit::workId)
+                .distinct()
+                .toList();
     }
 
     private LoanResponse openLoan(Integer copyId) {

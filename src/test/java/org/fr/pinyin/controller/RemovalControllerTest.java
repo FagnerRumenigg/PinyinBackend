@@ -174,7 +174,7 @@ class RemovalControllerTest extends IntegrationTest {
 
     private int register(String title, String series) {
         return copies.register(new CopyRequest(
-                        title, null, List.of(), null, null, null, null, series, null, null, null))
+                        title, null, List.of(), null, null, null, null, series, null, null, null, null))
                 .id();
     }
 

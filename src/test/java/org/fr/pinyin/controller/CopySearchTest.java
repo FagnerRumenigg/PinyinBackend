@@ -119,7 +119,7 @@ class CopySearchTest extends IntegrationTest {
 
     private void register(String title, String isbn, String series, Integer volume) {
         service.register(new CopyRequest(
-                title, null, null, null, null, null, isbn, series, volume, null, null));
+                title, null, null, null, null, null, isbn, series, volume, null, null, null));
     }
 
     private ResultActions search(String... parameters) throws Exception {

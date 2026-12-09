@@ -1,15 +1,18 @@
 package org.fr.pinyin.mapper;
 
 import java.time.Instant;
+import java.util.List;
 import org.fr.pinyin.domain.Copy;
 import org.fr.pinyin.domain.Edition;
 import org.fr.pinyin.domain.EditionDetails;
 import org.fr.pinyin.domain.Isbn;
 import org.fr.pinyin.domain.Volume;
 import org.fr.pinyin.domain.Work;
+import org.fr.pinyin.dto.CollectionNameResponse;
 import org.fr.pinyin.dto.CopyResponse;
 import org.fr.pinyin.dto.CopySummaryResponse;
 import org.fr.pinyin.dto.CopyRequest;
+import org.fr.pinyin.dto.ListedCopyResponse;
 import org.fr.pinyin.dto.LoanResponse;
 import org.fr.pinyin.dto.RemovalResponse;
 import org.fr.pinyin.dto.SeriesResponse;
@@ -37,12 +40,8 @@ public class CopyDtoMapper {
         copy.annotate(request.notes());
     }
 
-    /** A copy that is in the collection and not lent. */
-    public CopyResponse toResponse(Copy copy) {
-        return toResponse(copy, null, null);
-    }
-
-    public CopyResponse toResponse(Copy copy, RemovalResponse removal, LoanResponse loan) {
+    public CopyResponse toResponse(Copy copy, RemovalResponse removal, LoanResponse loan,
+            List<CollectionNameResponse> collections) {
         Edition edition = copy.getEdition();
         Work work = edition.getWork();
         EditionDetails details = edition.getDetails();
@@ -62,7 +61,8 @@ public class CopyDtoMapper {
                 edition.getFallbackCoverColor(),
                 copy.getCreatedAt(),
                 removal,
-                loan);
+                loan,
+                collections);
     }
 
     public CopySummaryResponse toSummary(Copy copy) {
@@ -78,6 +78,21 @@ public class CopyDtoMapper {
                 details.volume().number(),
                 isbnValue(details),
                 edition.getFallbackCoverColor());
+    }
+
+    public ListedCopyResponse toListed(Copy copy, boolean lent, List<CollectionNameResponse> collections) {
+        CopySummaryResponse summary = toSummary(copy);
+        return new ListedCopyResponse(
+                summary.id(),
+                summary.title(),
+                summary.type(),
+                summary.authors(),
+                summary.series(),
+                summary.volume(),
+                summary.isbn(),
+                summary.fallbackCoverColor(),
+                lent,
+                collections);
     }
 
     public SeriesResponse toSeries(Copy copy) {

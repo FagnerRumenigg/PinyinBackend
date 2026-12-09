@@ -49,7 +49,7 @@ class CopyDetailsTest extends IntegrationTest {
     void registerACopy() {
         existing = service.register(new CopyRequest("Uzumaky", WorkType.BOOK, List.of("Ito", "Outro"),
                 "Devir", "Português", "Brochura", "9788595084742", "Série antiga", 1,
-                LocalDate.of(2026, 11, 20), "Presente"));
+                LocalDate.of(2026, 11, 20), "Presente", null));
         synchronizeWithDatabase();
     }
 
