@@ -25,5 +25,6 @@ public record CopyResponse(
         String fallbackCoverColor,
         Instant createdAt,
         RemovalResponse removal,
-        LoanResponse loan) {
+        LoanResponse loan,
+        List<CollectionNameResponse> collections) {
 }

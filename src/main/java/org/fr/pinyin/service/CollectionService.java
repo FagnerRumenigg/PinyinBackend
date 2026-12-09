@@ -1,0 +1,135 @@
+package org.fr.pinyin.service;
+
+import java.util.List;
+import org.fr.pinyin.domain.CopyCollection;
+import org.fr.pinyin.domain.SearchText;
+import org.fr.pinyin.dto.CollectionCopiesRequest;
+import org.fr.pinyin.dto.CollectionRequest;
+import org.fr.pinyin.dto.CollectionResponse;
+import org.fr.pinyin.dto.CollectionSearchRequest;
+import org.fr.pinyin.dto.CopySummaryResponse;
+import org.fr.pinyin.entity.CopyCollectionEntity;
+import org.fr.pinyin.entity.CopyEntity;
+import org.fr.pinyin.exception.CollectionNotFoundException;
+import org.fr.pinyin.exception.CopyNotFoundException;
+import org.fr.pinyin.exception.CopyRemovedException;
+import org.fr.pinyin.exception.InvalidFieldException;
+import org.fr.pinyin.mapper.CollectionDtoMapper;
+import org.fr.pinyin.mapper.CollectionMapper;
+import org.fr.pinyin.mapper.CopyDtoMapper;
+import org.fr.pinyin.mapper.CopyMapper;
+import org.fr.pinyin.repository.CollectionRepository;
+import org.fr.pinyin.repository.CollectionSorting;
+import org.fr.pinyin.repository.CopyRemovalRepository;
+import org.fr.pinyin.repository.CopyRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Creating collections and choosing what is in them. */
+@Service
+public class CollectionService {
+
+    private static final int PREVIEW_SIZE = 3;
+
+    private final CollectionRepository collections;
+    private final CopyRepository copies;
+    private final CopyRemovalRepository removals;
+    private final CollectionMapper mapper;
+    private final CollectionDtoMapper dtoMapper;
+    private final CopyMapper copyMapper;
+    private final CopyDtoMapper copyDtoMapper;
+
+    public CollectionService(CollectionRepository collections, CopyRepository copies, CopyRemovalRepository removals,
+            CollectionMapper mapper, CollectionDtoMapper dtoMapper, CopyMapper copyMapper,
+            CopyDtoMapper copyDtoMapper) {
+        this.collections = collections;
+        this.copies = copies;
+        this.removals = removals;
+        this.mapper = mapper;
+        this.dtoMapper = dtoMapper;
+        this.copyMapper = copyMapper;
+        this.copyDtoMapper = copyDtoMapper;
+    }
+
+    @Transactional
+    public CollectionResponse create(CollectionRequest request) {
+        CopyCollection collection = dtoMapper.toDomain(request);
+        if (collections.existsBySearchName(SearchText.normalize(collection.getName()))) {
+            throw nameTaken();
+        }
+        return describe(collections.save(mapper.write(collection, new CopyCollectionEntity())));
+    }
+
+    @Transactional(readOnly = true)
+    public List<CollectionResponse> search(CollectionSearchRequest request) {
+        String pattern = LikePattern.containing(SearchText.normalize(request.query()));
+        return collections.search(pattern, CollectionSorting.of(request.sort())).stream()
+                .map(this::describe)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public CollectionResponse findById(Integer id) {
+        return describe(load(id));
+    }
+
+    @Transactional
+    public CollectionResponse update(Integer id, CollectionRequest request) {
+        CopyCollectionEntity entity = load(id);
+        CopyCollection collection = mapper.toDomain(entity);
+        dtoMapper.apply(request, collection);
+        if (collections.existsBySearchNameAndIdNot(SearchText.normalize(collection.getName()), id)) {
+            throw nameTaken();
+        }
+        return describe(mapper.write(collection, entity));
+    }
+
+    /** The copies stay in the library. */
+    @Transactional
+    public void delete(Integer id) {
+        collections.delete(load(id));
+    }
+
+    /** A copy that is already there is not repeated. */
+    @Transactional
+    public CollectionResponse add(Integer id, CollectionCopiesRequest request) {
+        CopyCollectionEntity collection = load(id);
+        for (Integer copyId : request.copyIds()) {
+            CopyEntity copy = loadCopy(copyId);
+            if (removals.existsByCopyIdAndRestoredAtIsNull(copyId)) {
+                throw new CopyRemovedException(copyId);
+            }
+            collection.add(copy);
+        }
+        return describe(collection);
+    }
+
+    @Transactional
+    public CollectionResponse takeOut(Integer id, CollectionCopiesRequest request) {
+        CopyCollectionEntity collection = load(id);
+        request.copyIds().forEach(copyId -> collection.remove(loadCopy(copyId)));
+        return describe(collection);
+    }
+
+    private CollectionResponse describe(CopyCollectionEntity entity) {
+        List<CopyEntity> inLibrary = collections.findCopiesInLibrary(entity.getId());
+        List<CopySummaryResponse> preview = inLibrary.stream()
+                .limit(PREVIEW_SIZE)
+                .map(copyMapper::toDomain)
+                .map(copyDtoMapper::toSummary)
+                .toList();
+        return dtoMapper.toResponse(mapper.toDomain(entity), inLibrary.size(), preview);
+    }
+
+    private CopyCollectionEntity load(Integer id) {
+        return collections.findById(id).orElseThrow(() -> new CollectionNotFoundException(id));
+    }
+
+    private CopyEntity loadCopy(Integer id) {
+        return copies.findById(id).orElseThrow(() -> new CopyNotFoundException(id));
+    }
+
+    private InvalidFieldException nameTaken() {
+        return new InvalidFieldException("name", "Já existe uma coleção com esse nome.");
+    }
+}

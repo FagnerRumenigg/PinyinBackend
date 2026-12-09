@@ -3,6 +3,7 @@ package org.fr.pinyin.repository;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.fr.pinyin.domain.LoanOutcome;
 import org.fr.pinyin.entity.LoanEntity;
 import org.springframework.data.domain.Limit;
@@ -77,4 +78,11 @@ public interface LoanRepository extends JpaRepository<LoanEntity, Integer> {
             order by loan.id desc
             """)
     List<String> findRecipients(@Param("namePattern") String namePattern, Limit limit);
+
+    /** Which of these copies are with someone. */
+    @Query("""
+            select loan.copy.id from LoanEntity loan
+            where loan.closedOn is null and loan.copy.id in :copyIds
+            """)
+    Set<Integer> findLentAmong(@Param("copyIds") List<Integer> copyIds);
 }

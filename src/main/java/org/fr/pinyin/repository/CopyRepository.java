@@ -18,19 +18,40 @@ public interface CopyRepository extends JpaRepository<CopyEntity, Integer> {
                 where removal.copy = copy and removal.restoredAt is null)
             """;
 
+    /** What was typed and, optionally, the collection to look in or to leave out. */
+    String MATCHES = """
+            (copy.edition.work.searchTitle like :titlePattern escape '\\' or copy.edition.isbn = :isbn
+                or copy.edition.work.id in :authorWorkIds)
+            and (:collectionId is null or exists (
+                select chosen.id from CopyCollectionEntity chosen join chosen.copies member
+                where chosen.id = :collectionId and member = copy))
+            and (:excludedCollectionId is null or not exists (
+                select excluded.id from CopyCollectionEntity excluded join excluded.copies other
+                where excluded.id = :excludedCollectionId and other = copy))
+            and
+            """ + IN_COLLECTION;
+
     /** The order comes with the page, see {@link CopySorting}. */
     @Query(value = """
             select copy from CopyEntity copy
             join fetch copy.edition edition
             join fetch edition.work work
-            where (work.searchTitle like :titlePattern escape '\\' or edition.isbn = :isbn) and
-            """ + IN_COLLECTION,
+            where
+            """ + MATCHES,
             countQuery = """
             select count(copy) from CopyEntity copy
-            where (copy.edition.work.searchTitle like :titlePattern escape '\\' or copy.edition.isbn = :isbn) and
-            """ + IN_COLLECTION)
+            where
+            """ + MATCHES)
     Page<CopyEntity> search(
-            @Param("titlePattern") String titlePattern, @Param("isbn") String isbn, Pageable pageable);
+            @Param("titlePattern") String titlePattern,
+            @Param("isbn") String isbn,
+            @Param("authorWorkIds") List<Integer> authorWorkIds,
+            @Param("collectionId") Integer collectionId,
+            @Param("excludedCollectionId") Integer excludedCollectionId,
+            Pageable pageable);
+
+    @Query("select new org.fr.pinyin.repository.AuthorCredit(work.id, author) from WorkEntity work join work.authors author")
+    List<AuthorCredit> findAuthorCredits();
 
     /** One copy per series, the last one registered, in alphabetical order of series. */
     @Query("""
