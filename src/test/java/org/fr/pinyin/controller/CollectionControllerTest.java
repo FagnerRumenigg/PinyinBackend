@@ -127,6 +127,24 @@ class CollectionControllerTest extends IntegrationTest {
     }
 
     @Test
+    void filtersByLoanSituationAlone_andTogetherWithTheCollection() throws Exception {
+        add(favorites, dune);
+        send(post("/copies/" + dune + "/loan"), "{\"recipient\": \"Ana\", \"lentOn\": \"2026-01-10\"}");
+
+        mockMvc.perform(get("/copies").param("lent", "true"))
+                .andExpect(jsonPath("$.items[*].title", contains("Duna")))
+                .andExpect(jsonPath("$.totalElements").value(1));
+        mockMvc.perform(get("/copies").param("lent", "false"))
+                .andExpect(jsonPath("$.items[*].title", contains("O Hobbit")));
+        mockMvc.perform(get("/copies").param("lent", "false").param("collectionId", favorites.toString()))
+                .andExpect(jsonPath("$.items", empty()));
+        mockMvc.perform(get("/copies").param("lent", "true").param("collectionId", favorites.toString()))
+                .andExpect(jsonPath("$.items[*].title", contains("Duna")));
+        mockMvc.perform(get("/copies"))
+                .andExpect(jsonPath("$.totalElements").value(2));
+    }
+
+    @Test
     void searchesByAuthorOnlyWhenAsked() throws Exception {
         mockMvc.perform(get("/copies").param("query", "tolkien"))
                 .andExpect(jsonPath("$.items", empty()));
