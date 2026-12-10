@@ -69,7 +69,7 @@ O executável desktop inicia o back-end, espera o sinal de prontidão e disponib
 
 ## Catálogo
 
-**Escolha:** BrasilAPI (dados da CBL) para os dados da edição e Open Library para a capa e para os autores quando faltarem. Nenhuma das duas pede chave. A busca é só por ISBN.
+**Escolha:** BrasilAPI (dados da CBL) para os dados da edição e Open Library para a capa e para os autores quando faltarem. Nenhuma das duas pede chave. A busca por título usa só a Open Library: em 8 títulos testados, o primeiro resultado foi o livro certo em 6.
 
 Comparação feita com 33 ISBNs de livros brasileiros do acervo:
 

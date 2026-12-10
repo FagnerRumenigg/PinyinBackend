@@ -265,6 +265,10 @@ Colocam exemplares na coleção, sem repetir, ou os retiram dela sem removê-los
 
 Respondem a coleção atualizada. Colocar um exemplar fora do acervo responde `409`.
 
+### `GET /catalog/search`
+
+Procura edições pelo título (`title`, obrigatório) na Open Library. Responde `200` com até 5 resultados, no mesmo formato da busca por ISBN, ou uma lista vazia. Só edições com ISBN brasileiro entram; a editora e a edição podem não ser as do seu exemplar. Responde `400` sem título e `503` com o catálogo indisponível.
+
 ### `GET /catalog/isbn/{isbn}`
 
 Procura uma edição pelo ISBN nos catálogos externos. Nada é salvo: os dados servem para preencher o cadastro.
@@ -279,7 +283,7 @@ Procura uma edição pelo ISBN nos catálogos externos. Nada é salvo: os dados 
 }
 ```
 
-Os dados vêm da [BrasilAPI](https://brasilapi.com.br) (cadastro da CBL). A capa, e os autores quando faltarem, vêm da [Open Library](https://openlibrary.org); `cover` é `null` quando não há imagem. Só o ISBN é enviado a esses serviços.
+Os dados vêm da [BrasilAPI](https://brasilapi.com.br) (cadastro da CBL). A capa, e os autores quando faltarem, vêm da [Open Library](https://openlibrary.org); `cover` é `null` quando não há imagem. Só o ISBN, ou o título pesquisado, é enviado a esses serviços.
 
 | Resposta | Quando |
 |---|---|

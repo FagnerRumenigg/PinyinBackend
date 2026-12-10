@@ -10,11 +10,11 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.fr.pinyin.ImageFixtures;
 import org.fr.pinyin.IntegrationTest;
 import org.junit.jupiter.api.AfterAll;
@@ -37,7 +37,7 @@ class CatalogControllerTest extends IntegrationTest {
     private static final Answer NOTHING = new Answer(404, new byte[0]);
 
     private static final Map<String, Answer> ANSWERS = new ConcurrentHashMap<>();
-    private static final List<String> REQUESTS = new ArrayList<>();
+    private static final List<String> REQUESTS = new CopyOnWriteArrayList<>();
     private static final HttpServer SERVER = startCatalog();
 
     @Autowired
@@ -149,6 +149,61 @@ class CatalogControllerTest extends IntegrationTest {
         mockMvc.perform(get("/catalog/isbn/123"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fields[0].field").value("isbn"));
+
+        assertThat(REQUESTS).isEmpty();
+    }
+
+    @Test
+    void searchesBrazilianEditionsByTitle() throws Exception {
+        answer(SEARCH_PATH, """
+                {"numFound": 4, "docs": [
+                  {"author_name": ["Rick Riordan"], "editions": {"docs": [
+                    {"title": "O ladrão de raios", "publisher": ["Intrínseca"], "cover_i": 7,
+                     "isbn": ["8598078697", "9788598078694"]}]}},
+                  {"editions": {"docs": [
+                    {"title": "The Lightning Thief", "isbn": ["9780786838653"]}]}},
+                  {"editions": {"docs": [{"title": "Sem ISBN"}]}},
+                  {"editions": {"docs": [{"title": "Repetido", "isbn": ["9788598078694"]}]}},
+                  {"author_name": ["[author not identified]"], "editions": {"docs": [
+                    {"title": "O mar de monstros", "isbn": ["9788580575408"]}]}}
+                ]}
+                """);
+        ANSWERS.put("/b/id/7-L.jpg", new Answer(200, ImageFixtures.jpeg()));
+
+        mockMvc.perform(get("/catalog/search").param("title", "O ladrão: de raios"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].isbn").value("9788598078694"))
+                .andExpect(jsonPath("$[0].title").value("O ladrão de raios"))
+                .andExpect(jsonPath("$[0].authors[0]").value("Rick Riordan"))
+                .andExpect(jsonPath("$[0].publisher").value("Intrínseca"))
+                .andExpect(jsonPath("$[0].cover.source").value("Open Library"))
+                .andExpect(jsonPath("$[1].title").value("O mar de monstros"))
+                .andExpect(jsonPath("$[1].authors").isEmpty())
+                .andExpect(jsonPath("$[1].cover").isEmpty());
+    }
+
+    @Test
+    void answersAnEmptyListWhenNoTitleMatches() throws Exception {
+        answer(SEARCH_PATH, "{\"numFound\": 0, \"docs\": []}");
+
+        mockMvc.perform(get("/catalog/search").param("title", "nada"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void saysWhenTheTitleSearchIsUnavailable() throws Exception {
+        ANSWERS.put(SEARCH_PATH, new Answer(500, new byte[0]));
+
+        mockMvc.perform(get("/catalog/search").param("title", "Duna")).andExpect(status().isServiceUnavailable());
+    }
+
+    @Test
+    void requiresATitleToSearch() throws Exception {
+        mockMvc.perform(get("/catalog/search").param("title", "  "))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value("title"));
 
         assertThat(REQUESTS).isEmpty();
     }

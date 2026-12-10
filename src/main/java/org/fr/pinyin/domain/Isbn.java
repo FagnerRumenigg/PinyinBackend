@@ -22,6 +22,13 @@ public record Isbn(String value) {
         return VALID.matcher(normalize(value)).matches();
     }
 
+    /** Publishers in Brazil have the numbers that start with 85 or 65, after the 978 of the ISBN-13. */
+    public boolean isBrazilian() {
+        String group = value.length() == 13 ? value.substring(3) : value;
+        boolean isBook = value.length() == 10 || value.startsWith("978");
+        return isBook && (group.startsWith("85") || group.startsWith("65"));
+    }
+
     private static String normalize(String value) {
         return SEPARATORS.matcher(value).replaceAll("").toUpperCase(Locale.ROOT);
     }
