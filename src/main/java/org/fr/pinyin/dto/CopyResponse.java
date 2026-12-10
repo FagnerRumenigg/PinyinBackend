@@ -6,6 +6,7 @@ import java.util.List;
 import org.fr.pinyin.domain.WorkType;
 
 /**
+ * @param coverId null without a picture; it changes whenever the picture changes
  * @param removal null while the copy is in the collection
  * @param loan    the open loan, null while the copy is not lent
  */
@@ -23,6 +24,7 @@ public record CopyResponse(
         LocalDate acquiredOn,
         String notes,
         String fallbackCoverColor,
+        String coverId,
         Instant createdAt,
         RemovalResponse removal,
         LoanResponse loan,

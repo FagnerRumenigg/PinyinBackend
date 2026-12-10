@@ -13,6 +13,7 @@ public record ListedCopyResponse(
         Integer volume,
         String isbn,
         String fallbackCoverColor,
+        String coverId,
         boolean lent,
         List<CollectionNameResponse> collections) {
 }
