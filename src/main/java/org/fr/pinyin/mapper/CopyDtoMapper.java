@@ -59,6 +59,7 @@ public class CopyDtoMapper {
                 copy.getAcquiredOn(),
                 copy.getNotes(),
                 edition.getFallbackCoverColor(),
+                edition.getCoverPath(),
                 copy.getCreatedAt(),
                 removal,
                 loan,
@@ -77,7 +78,8 @@ public class CopyDtoMapper {
                 details.series(),
                 details.volume().number(),
                 isbnValue(details),
-                edition.getFallbackCoverColor());
+                edition.getFallbackCoverColor(),
+                edition.getCoverPath());
     }
 
     public ListedCopyResponse toListed(Copy copy, boolean lent, List<CollectionNameResponse> collections) {
@@ -91,6 +93,7 @@ public class CopyDtoMapper {
                 summary.volume(),
                 summary.isbn(),
                 summary.fallbackCoverColor(),
+                summary.coverId(),
                 lent,
                 collections);
     }

@@ -102,6 +102,7 @@ Na ordem `SHELF`, os exemplares de uma série ficam juntos, ordenados pelo volum
       "volume": 0,
       "isbn": "9788595084742",
       "fallbackCoverColor": "#214E32",
+      "coverId": null,
       "lent": false,
       "collections": [{ "id": 1, "name": "Favoritos" }]
     }
@@ -119,9 +120,24 @@ Devolve todos os dados do exemplar, no mesmo formato da resposta do cadastro, in
 
 ### `PUT /copies/{id}`
 
-Substitui os dados do exemplar. Usa o mesmo corpo e as mesmas validações do cadastro: um campo opcional ausente ou vazio é apagado (menos `collectionIds`, que ausente não muda nada). A data de cadastro e a capa não mudam.
+Substitui os dados do exemplar. Usa o mesmo corpo e as mesmas validações do cadastro: um campo opcional ausente ou vazio é apagado (menos `collectionIds`, que ausente não muda nada). A data de cadastro e a capa não mudam (veja `/copies/{id}/cover`).
 
 Os dois respondem `404` quando o exemplar não existe.
+
+### `PUT`, `GET` e `DELETE /copies/{id}/cover`
+
+A capa de um exemplar. No `PUT`, o corpo é a própria imagem (JPG, PNG ou WebP, até 5 MB), com o `Content-Type` correspondente; ela substitui a anterior. `PUT` e `DELETE` respondem `204`; o `GET` devolve a imagem.
+
+Nas respostas dos exemplares, `coverId` é `null` quando não há capa e muda quando a imagem é trocada. Sem capa, usa-se `fallbackCoverColor`.
+
+| Resposta | Quando |
+|---|---|
+| `400` | o arquivo não é uma imagem aceita ou passa de 5 MB |
+| `404` | o exemplar não existe, ou não tem capa (no `GET`) |
+| `409` | o exemplar saiu do acervo (no `PUT` e no `DELETE`) |
+| `415` | `Content-Type` diferente dos três formatos |
+
+As imagens ficam na pasta `covers`, ao lado do arquivo do banco. A cópia de segurança do banco não as inclui.
 
 ### `GET /series`
 

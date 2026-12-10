@@ -3,6 +3,7 @@ package org.fr.pinyin.dto;
 import java.util.List;
 import org.fr.pinyin.domain.WorkType;
 
+/** @param coverId null without a picture; it changes whenever the picture changes */
 public record CopySummaryResponse(
         Integer id,
         String title,
@@ -11,5 +12,6 @@ public record CopySummaryResponse(
         String series,
         Integer volume,
         String isbn,
-        String fallbackCoverColor) {
+        String fallbackCoverColor,
+        String coverId) {
 }
