@@ -71,8 +71,20 @@ public class ApiExceptionHandler {
     }
 
     @ExceptionHandler
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleNotFound(WishNotFoundException exception) {
+        return new ErrorResponse(exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler
     @ResponseStatus(HttpStatus.CONFLICT)
     public ErrorResponse handleWrongState(CopyStateException exception) {
+        return new ErrorResponse(exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleWrongState(WishStateException exception) {
         return new ErrorResponse(exception.getMessage(), List.of());
     }
 
