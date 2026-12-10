@@ -249,6 +249,28 @@ Colocam exemplares na coleção, sem repetir, ou os retiram dela sem removê-los
 
 Respondem a coleção atualizada. Colocar um exemplar fora do acervo responde `409`.
 
+### `GET /catalog/isbn/{isbn}`
+
+Procura uma edição pelo ISBN nos catálogos externos. Nada é salvo: os dados servem para preencher o cadastro.
+
+```json
+{
+  "isbn": "9788581050485",
+  "title": "O iluminado",
+  "authors": ["Stephen King"],
+  "publisher": "Suma das Letras",
+  "cover": { "contentType": "image/jpeg", "data": "<imagem em Base64>", "source": "Open Library" }
+}
+```
+
+Os dados vêm da [BrasilAPI](https://brasilapi.com.br) (cadastro da CBL). A capa, e os autores quando faltarem, vêm da [Open Library](https://openlibrary.org); `cover` é `null` quando não há imagem. Só o ISBN é enviado a esses serviços.
+
+| Resposta | Quando |
+|---|---|
+| `400` | o ISBN não tem 10 ou 13 dígitos |
+| `404` | o catálogo não conhece o ISBN |
+| `503` | o catálogo está indisponível |
+
 ## Documentos
 
 - [Documento do back-end](docs/BACKEND.md)

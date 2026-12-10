@@ -17,3 +17,7 @@ server:
 
 pinyin:
   api-token: ${PINYIN_API_TOKEN}
+  catalog:
+    brasil-api-url: https://brasilapi.com.br
+    open-library-url: https://openlibrary.org
+    open-library-covers-url: https://covers.openlibrary.org

@@ -5,6 +5,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.fr.pinyin.dto.ErrorResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
@@ -18,6 +20,8 @@ import tools.jackson.databind.exc.MismatchedInputException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
     private static final String INVALID_FIELDS = "Há campos inválidos.";
     private static final String UNREADABLE_BODY = "Não foi possível ler o corpo da requisição.";
@@ -85,6 +89,19 @@ public class ApiExceptionHandler {
     @ExceptionHandler
     @ResponseStatus(HttpStatus.CONFLICT)
     public ErrorResponse handleWrongState(WishStateException exception) {
+        return new ErrorResponse(exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleNotFound(CatalogEditionNotFoundException exception) {
+        return new ErrorResponse(exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public ErrorResponse handleUnavailable(CatalogUnavailableException exception) {
+        LOG.warn("Não foi possível consultar o catálogo", exception);
         return new ErrorResponse(exception.getMessage(), List.of());
     }
 
