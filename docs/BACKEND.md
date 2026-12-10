@@ -69,12 +69,24 @@ O executável desktop inicia o back-end, espera o sinal de prontidão e disponib
 
 ## Catálogo
 
-| Candidato | O que avaliar |
-|---|---|
-| Google Books API | Busca de volumes, metadados, identificadores e imagens disponíveis. Verificar chave, cotas e condições de armazenamento no fluxo de distribuição. [10] |
-| Open Library | Busca, dados de obras e edições e acesso a capas. Considerar identificação do cliente, limites e regras de uso. [11] |
+**Escolha:** BrasilAPI (dados da CBL) para os dados da edição e Open Library para a capa e para os autores quando faltarem. Nenhuma das duas pede chave. A busca é só por ISBN.
 
-Usar uma interface simples de provedor no módulo de catálogo. Comparar os catálogos com uma amostra própria de livros, HQs e mangás brasileiros, incluindo diferentes volumes e edições. Medir proporção de ISBNs encontrados, acerto de edição, presença de capa e qualidade dos resultados por título. Escolher o primeiro provedor com base na amostra. Cobertura brasileira e disponibilidade de capas permanecem sem validação prática.
+Comparação feita com 33 ISBNs de livros brasileiros do acervo:
+
+| Fonte | Encontrados | Com autor | Com capa |
+|---|---|---|---|
+| BrasilAPI (CBL) | 33 | 5 | 0 |
+| Open Library | 21 | 13 | 13 |
+| Inventaire | 1 | não medido | não medido |
+
+- As 4 capas conferidas eram da edição brasileira.
+- A Open Library costuma devolver o título original, por isso o título vem da BrasilAPI.
+- A CBL pode listar tradutores como autores e ter erros de digitação: os dados passam pela revisão antes de salvar.
+- A amostra não tinha HQs nem mangás.
+- Google Books ficou de fora por exigir chave. A API do Mercado Editorial foi descontinuada.
+- Uso responsável: uma consulta por pedido de quem usa o app, sem buscas em massa. [10] [11]
+
+Cada fonte fica atrás de uma interface. Sem o catálogo, o cadastro manual continua funcionando.
 
 ## Ordem de validação
 
@@ -104,7 +116,7 @@ Ideias mantidas para mais tarde, ainda sem tela:
 7. [sqlite-jdbc](https://github.com/xerial/sqlite-jdbc)
 8. [SQLite — chaves estrangeiras](https://www.sqlite.org/foreignkeys.html)
 9. [JDK 25 — empacotamento](https://docs.oracle.com/en/java/javase/25/jpackage/packaging-overview.html)
-10. [Google Books — uso da API](https://developers.google.com/books/docs/v1/using)
+10. [BrasilAPI — consulta de ISBN](https://brasilapi.com.br/docs)
 11. [Open Library — APIs e limites](https://openlibrary.org/developers/api)
 12. (depois do MVP) [Tesseract — qualidade do OCR](https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html)
 13. (depois do MVP) [Tess4J — integração Java](https://tess4j.sourceforge.net/)
