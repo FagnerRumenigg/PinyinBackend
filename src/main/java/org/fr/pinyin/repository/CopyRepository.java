@@ -62,6 +62,27 @@ public interface CopyRepository extends JpaRepository<CopyEntity, Integer> {
             @Param("unplaced") boolean unplaced,
             Pageable pageable);
 
+    /** Every copy that matches, in the order they would stand on a shelf. */
+    @Query("""
+            select new org.fr.pinyin.repository.CopyMark(copy.id, work.id, edition.series)
+            from CopyEntity copy
+            join copy.edition edition
+            join edition.work work
+            where
+            """ + MATCHES + """
+
+            order by case when edition.searchSeries is null then 1 else 0 end,
+                edition.searchSeries, edition.volume, work.searchTitle, copy.id
+            """)
+    List<CopyMark> findMarks(
+            @Param("titlePattern") String titlePattern,
+            @Param("isbn") String isbn,
+            @Param("authorWorkIds") List<Integer> authorWorkIds,
+            @Param("collectionId") Integer collectionId,
+            @Param("excludedCollectionId") Integer excludedCollectionId,
+            @Param("lent") Boolean lent,
+            @Param("unplaced") boolean unplaced);
+
     @Query("select new org.fr.pinyin.repository.AuthorCredit(work.id, author) from WorkEntity work join work.authors author")
     List<AuthorCredit> findAuthorCredits();
 
