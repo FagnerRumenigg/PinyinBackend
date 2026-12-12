@@ -259,15 +259,21 @@ Até 5 nomes já usados que contenham `query`, sem repetir.
 Lista as coleções. `query` filtra por parte do nome, ignorando maiúsculas e acentos; `sort` aceita `NAME` (padrão), `NAME_DESC` ou `NEWEST`.
 
 ```json
-[
-  {
-    "id": 1,
-    "name": "Favoritos",
-    "description": "As histórias que ficaram comigo.",
-    "copyCount": 8,
-    "preview": []
-  }
-]
+{
+  "items": [
+    {
+      "id": 1,
+      "name": "Favoritos",
+      "description": "As histórias que ficaram comigo.",
+      "copyCount": 8,
+      "preview": []
+    }
+  ],
+  "page": 0,
+  "size": 24,
+  "totalElements": 1,
+  "totalPages": 1
+}
 ```
 
 `preview` traz até 3 exemplares, no formato da listagem, os últimos cadastrados primeiro. Quem saiu do acervo não aparece nem conta; ao ser restaurado, volta.
