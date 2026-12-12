@@ -2,8 +2,8 @@ package org.fr.pinyin.controller;
 
 import jakarta.validation.Valid;
 import java.net.URI;
-import java.util.List;
 import org.fr.pinyin.dto.CollectionCopiesRequest;
+import org.fr.pinyin.dto.CollectionPageResponse;
 import org.fr.pinyin.dto.CollectionRequest;
 import org.fr.pinyin.dto.CollectionResponse;
 import org.fr.pinyin.dto.CollectionSearchRequest;
@@ -32,7 +32,7 @@ public class CollectionController {
     }
 
     @GetMapping
-    public List<CollectionResponse> search(CollectionSearchRequest request) {
+    public CollectionPageResponse search(@Valid CollectionSearchRequest request) {
         return service.search(request);
     }
 

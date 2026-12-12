@@ -2,12 +2,12 @@ package org.fr.pinyin.controller;
 
 import jakarta.validation.Valid;
 import java.net.URI;
-import java.util.List;
 import org.fr.pinyin.dto.ShelfCopiesRequest;
 import org.fr.pinyin.dto.ShelfDetailResponse;
 import org.fr.pinyin.dto.ShelfLayoutRequest;
+import org.fr.pinyin.dto.ShelfListRequest;
+import org.fr.pinyin.dto.ShelfPageResponse;
 import org.fr.pinyin.dto.ShelfRequest;
-import org.fr.pinyin.dto.ShelfResponse;
 import org.fr.pinyin.service.ShelfService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -33,8 +33,8 @@ public class ShelfController {
     }
 
     @GetMapping
-    public List<ShelfResponse> list() {
-        return service.list();
+    public ShelfPageResponse list(@Valid ShelfListRequest request) {
+        return service.list(request);
     }
 
     @GetMapping("/{id}")

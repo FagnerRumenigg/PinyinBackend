@@ -259,18 +259,26 @@ Até 5 nomes já usados que contenham `query`, sem repetir.
 Lista as coleções. `query` filtra por parte do nome, ignorando maiúsculas e acentos; `sort` aceita `NAME` (padrão), `NAME_DESC` ou `NEWEST`.
 
 ```json
-[
-  {
-    "id": 1,
-    "name": "Favoritos",
-    "description": "As histórias que ficaram comigo.",
-    "copyCount": 8,
-    "preview": []
-  }
-]
+{
+  "items": [
+    {
+      "id": 1,
+      "name": "Favoritos",
+      "description": "As histórias que ficaram comigo.",
+      "copyCount": 8,
+      "preview": []
+    }
+  ],
+  "page": 0,
+  "size": 24,
+  "totalElements": 1,
+  "totalPages": 1
+}
 ```
 
 `preview` traz até 3 exemplares, no formato da listagem, os últimos cadastrados primeiro. Quem saiu do acervo não aparece nem conta; ao ser restaurado, volta.
+
+A resposta vem em páginas: `page` (começa em 0) e `size` (padrão 24, máximo 100), no formato `{ "items": [], "page": 0, "size": 24, "totalElements": 0, "totalPages": 0 }`. Com `ids` (repetido ou separado por vírgula), traz apenas aquelas coleções.
 
 ### `POST /collections`, `GET`, `PUT` e `DELETE /collections/{id}`
 
@@ -288,7 +296,7 @@ Respondem a coleção atualizada. Colocar um exemplar fora do acervo responde `4
 
 ### `GET /shelves`
 
-Lista as estantes por nome: `id`, `name`, `rowCount` (prateleiras) e `copyCount` (só exemplares que estão no acervo).
+Lista as estantes por nome: `id`, `name`, `rowCount` (prateleiras) e `copyCount` (só exemplares que estão no acervo). A lista vem em páginas, por ordem de nome: `page` (começa em 0) e `size` (padrão 24, máximo 100), no mesmo formato de `GET /collections`.
 
 ### `POST /shelves`, `GET`, `PUT` e `DELETE /shelves/{id}`
 
