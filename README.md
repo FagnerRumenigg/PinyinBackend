@@ -30,6 +30,12 @@ Testes:
 ./mvnw verify
 ```
 
+O jar leva o SQLite de todos os sistemas. O que vai dentro do instalador do Windows é gerado com o perfil `desktop`, só com as bibliotecas nativas do Windows:
+
+```bash
+./mvnw package -Pdesktop
+```
+
 ## Cópia de segurança do banco
 
 Quando uma versão nova precisa alterar um banco que já existe, ele é copiado antes para a pasta `backups`, ao lado do arquivo do banco (no app instalado, `%APPDATA%\Bibliotecaackups`). O nome traz a data (UTC) e a versão do esquema, por exemplo `pinyin-20261208-153000-000-v2.db`, e ficam as 3 cópias mais recentes. Se a cópia falhar, o banco não é alterado e a aplicação não sobe.
