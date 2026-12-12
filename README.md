@@ -272,7 +272,7 @@ Lista as estantes por nome: `id`, `name`, `rowCount` (prateleiras) e `copyCount`
 
 ### `POST /shelves`, `GET`, `PUT` e `DELETE /shelves/{id}`
 
-Corpo: `name` (obrigatório e sem repetir, ignorando maiúsculas e acentos). Uma estante nova nasce com uma prateleira. Criar responde `201`. `GET` e as demais respostas trazem `rows`: cada prateleira com `id`, `position` (a partir de 1) e `copies`, no formato resumido e na ordem em que estão. Não há limite de exemplares por prateleira. Excluir responde `204` e os exemplares ficam na biblioteca, sem estante.
+Corpo: `name` (obrigatório e sem repetir, ignorando maiúsculas e acentos). Uma estante nova nasce com uma prateleira. Criar responde `201`. `GET` e as demais respostas trazem `rows`: cada prateleira com `id`, `position` (a partir de 1) e `copies`, no formato resumido (com `lent`, se o exemplar está emprestado) e na ordem em que estão. Não há limite de exemplares por prateleira. Excluir responde `204` e os exemplares ficam na biblioteca, sem estante.
 
 ### `POST /shelves/{id}/rows` e `DELETE /shelves/{id}/rows/{rowId}`
 
