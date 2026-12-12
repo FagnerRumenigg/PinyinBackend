@@ -13,6 +13,7 @@ import org.fr.pinyin.dto.CopyResponse;
 import org.fr.pinyin.dto.CopySummaryResponse;
 import org.fr.pinyin.dto.CopyRequest;
 import org.fr.pinyin.dto.ListedCopyResponse;
+import org.fr.pinyin.dto.ShelfCopyResponse;
 import org.fr.pinyin.dto.LoanResponse;
 import org.fr.pinyin.dto.RemovalResponse;
 import org.fr.pinyin.dto.SeriesResponse;
@@ -80,6 +81,21 @@ public class CopyDtoMapper {
                 isbnValue(details),
                 edition.getFallbackCoverColor(),
                 edition.getCoverPath());
+    }
+
+    public ShelfCopyResponse toShelved(Copy copy, boolean lent) {
+        CopySummaryResponse summary = toSummary(copy);
+        return new ShelfCopyResponse(
+                summary.id(),
+                summary.title(),
+                summary.type(),
+                summary.authors(),
+                summary.series(),
+                summary.volume(),
+                summary.isbn(),
+                summary.fallbackCoverColor(),
+                summary.coverId(),
+                lent);
     }
 
     public ListedCopyResponse toListed(Copy copy, boolean lent, List<CollectionNameResponse> collections) {

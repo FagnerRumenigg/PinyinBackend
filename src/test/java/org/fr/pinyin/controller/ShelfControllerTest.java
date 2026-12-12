@@ -200,6 +200,16 @@ class ShelfControllerTest extends IntegrationTest {
     }
 
     @Test
+    void marksTheCopiesThatAreLent() throws Exception {
+        place(livingRoom, rowOf(livingRoom, 0), dune, hobbit);
+        send(post("/copies/" + dune + "/loan"), "{\"recipient\": \"Ana\", \"lentOn\": \"2026-01-10\"}")
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/shelves/" + livingRoom))
+                .andExpect(jsonPath("$.rows[0].copies[*].lent", contains(true, false)));
+    }
+
+    @Test
     void takesCopiesOffOnlyThisShelf() throws Exception {
         Integer bedroom = create("Quarto");
         place(livingRoom, rowOf(livingRoom, 0), dune);

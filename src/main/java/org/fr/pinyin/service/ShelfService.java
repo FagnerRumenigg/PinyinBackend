@@ -9,8 +9,8 @@ import java.util.Map;
 import java.util.Set;
 import org.fr.pinyin.domain.SearchText;
 import org.fr.pinyin.domain.Shelf;
-import org.fr.pinyin.dto.CopySummaryResponse;
 import org.fr.pinyin.dto.ShelfCopiesRequest;
+import org.fr.pinyin.dto.ShelfCopyResponse;
 import org.fr.pinyin.dto.ShelfDetailResponse;
 import org.fr.pinyin.dto.ShelfLayoutRequest;
 import org.fr.pinyin.dto.ShelfRowLayoutRequest;
@@ -31,6 +31,7 @@ import org.fr.pinyin.mapper.CopyMapper;
 import org.fr.pinyin.mapper.ShelfMapper;
 import org.fr.pinyin.repository.CopyRemovalRepository;
 import org.fr.pinyin.repository.CopyRepository;
+import org.fr.pinyin.repository.LoanRepository;
 import org.fr.pinyin.repository.ShelfCopyRepository;
 import org.fr.pinyin.repository.ShelfRepository;
 import org.springframework.stereotype.Service;
@@ -44,13 +45,14 @@ public class ShelfService {
     private final ShelfCopyRepository placements;
     private final CopyRepository copies;
     private final CopyRemovalRepository removals;
+    private final LoanRepository loans;
     private final ShelfMapper mapper;
     private final CopyMapper copyMapper;
     private final CopyDtoMapper copyDtoMapper;
 
     public ShelfService(ShelfRepository shelves, ShelfCopyRepository placements, CopyRepository copies,
             CopyRemovalRepository removals, ShelfMapper mapper, CopyMapper copyMapper,
-            CopyDtoMapper copyDtoMapper) {
+            CopyDtoMapper copyDtoMapper, LoanRepository loans) {
         this.shelves = shelves;
         this.placements = placements;
         this.copies = copies;
@@ -58,6 +60,7 @@ public class ShelfService {
         this.mapper = mapper;
         this.copyMapper = copyMapper;
         this.copyDtoMapper = copyDtoMapper;
+        this.loans = loans;
     }
 
     /** A new shelf has one level. */
@@ -235,10 +238,15 @@ public class ShelfService {
     }
 
     private ShelfDetailResponse describe(ShelfEntity shelf) {
-        Map<Integer, List<CopySummaryResponse>> byRow = new LinkedHashMap<>();
-        for (ShelfCopyEntity placement : placements.findInLibraryOf(shelf.getId())) {
-            byRow.computeIfAbsent(placement.getRow().getId(), key -> new java.util.ArrayList<>())
-                    .add(copyDtoMapper.toSummary(copyMapper.toDomain(placement.getCopy())));
+        List<ShelfCopyEntity> shelved = placements.findInLibraryOf(shelf.getId());
+        Set<Integer> lent = loans.findLentAmong(
+                shelved.stream().map(placement -> placement.getCopy().getId()).toList());
+        Map<Integer, List<ShelfCopyResponse>> byRow = new LinkedHashMap<>();
+        for (ShelfCopyEntity placement : shelved) {
+            byRow.computeIfAbsent(placement.getRow().getId(), key -> new ArrayList<>())
+                    .add(copyDtoMapper.toShelved(
+                            copyMapper.toDomain(placement.getCopy()),
+                            lent.contains(placement.getCopy().getId())));
         }
         List<ShelfRowResponse> rows = shelf.getRows().stream()
                 .map(row -> new ShelfRowResponse(row.getId(), row.getPosition(), byRow.getOrDefault(row.getId(), List.of())))
