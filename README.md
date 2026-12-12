@@ -115,6 +115,26 @@ Na ordem `SHELF`, os exemplares de uma série ficam juntos, ordenados pelo volum
 }
 ```
 
+### `GET /copies/selection` e `GET /copies/selection/ids`
+
+Servem para marcar vários exemplares de uma vez sem trazer os dados deles. Os dois aceitam os filtros `query`, `searchAuthors`, `collectionId`, `excludedCollectionId` e `unplaced`, com o mesmo significado de `GET /copies`.
+
+`GET /copies/selection` responde quantos podem ser marcados, no total, por série e por autor:
+
+```json
+{
+  "total": 4,
+  "series": [{ "name": "O Senhor dos Anéis", "count": 2 }],
+  "authors": [{ "name": "J. R. R. Tolkien", "count": 2 }]
+}
+```
+
+`GET /copies/selection/ids` responde só os identificadores, na ordem em que ficariam na estante (série por série, volume por volume; os sem série no fim). Com `series` ou `author` (nome exato), traz apenas os daquela série ou daquele autor.
+
+```json
+[3, 2, 4, 1]
+```
+
 ### `GET /copies/{id}`
 
 Devolve todos os dados do exemplar, no mesmo formato da resposta do cadastro, incluindo `collections`.
