@@ -14,6 +14,7 @@ import org.fr.pinyin.domain.CopyOrder;
  * @param excludedCollectionId only the copies that are not in this collection
  * @param lent                 true for only the lent copies, false for only the ones on the shelf
  * @param searchAuthors        the query may also be part of the name of an author
+ * @param unplaced             true for only the copies that are on no shelf
  */
 public record CopySearchRequest(
         String query,
@@ -24,7 +25,8 @@ public record CopySearchRequest(
         Integer collectionId,
         Integer excludedCollectionId,
         Boolean lent,
-        Boolean searchAuthors) {
+        Boolean searchAuthors,
+        Boolean unplaced) {
 
     private static final int FIRST_PAGE = 0;
     private static final int PAGE_SIZE = 24;
@@ -35,5 +37,6 @@ public record CopySearchRequest(
         size = size == null ? PAGE_SIZE : size;
         sort = sort == null ? CopyOrder.SHELF : sort;
         searchAuthors = searchAuthors != null && searchAuthors;
+        unplaced = unplaced != null && unplaced;
     }
 }

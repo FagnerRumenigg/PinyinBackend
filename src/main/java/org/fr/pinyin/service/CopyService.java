@@ -110,6 +110,7 @@ public class CopyService {
                 request.collectionId(),
                 request.excludedCollectionId(),
                 request.lent(),
+                request.unplaced(),
                 PageRequest.of(request.page(), request.size(), CopySorting.of(request.sort())));
 
         return new CopyPageResponse(
