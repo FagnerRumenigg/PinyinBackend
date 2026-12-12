@@ -152,6 +152,54 @@ class ShelfControllerTest extends IntegrationTest {
     }
 
     @Test
+    void arrangesTheCopiesOfTheShelfAcrossItsLevels() throws Exception {
+        Integer first = rowOf(livingRoom, 0);
+        Integer second = addRow(livingRoom);
+        place(livingRoom, first, dune, hobbit);
+
+        send(put("/shelves/" + livingRoom + "/layout"), layout(first, List.of(hobbit), second, List.of(dune)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rows[0].copies[*].title", contains("O Hobbit")))
+                .andExpect(jsonPath("$.rows[1].copies[*].title", contains("Duna")));
+
+        send(put("/shelves/" + livingRoom + "/layout"), layout(first, List.of(dune, hobbit), second, List.of()))
+                .andExpect(jsonPath("$.rows[0].copies[*].title", contains("Duna", "O Hobbit")))
+                .andExpect(jsonPath("$.rows[1].copies", empty()));
+    }
+
+    @Test
+    void refusesALayoutThatLeavesCopiesOutOrBringsOthersIn() throws Exception {
+        Integer first = rowOf(livingRoom, 0);
+        place(livingRoom, first, dune);
+
+        send(put("/shelves/" + livingRoom + "/layout"), layout(first, List.of()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value("rows"));
+        send(put("/shelves/" + livingRoom + "/layout"), layout(first, List.of(dune, hobbit)))
+                .andExpect(status().isBadRequest());
+        send(put("/shelves/" + livingRoom + "/layout"), layout(first, List.of(dune, dune)))
+                .andExpect(status().isBadRequest());
+        send(put("/shelves/" + livingRoom + "/layout"), layout(first + 999, List.of(dune)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void organizesBySeriesThenVolumeThenTitleKeepingTheSizeOfEachLevel() throws Exception {
+        Integer vagabond2 = register("Vagabond 2", "Vagabond", 2);
+        Integer vagabond1 = register("Vagabond 1", "Vagabond", 1);
+        Integer akira = register("Akira", "Akira", 1);
+        Integer first = rowOf(livingRoom, 0);
+        Integer second = addRow(livingRoom);
+        place(livingRoom, first, hobbit, vagabond2, dune);
+        place(livingRoom, second, vagabond1, akira);
+
+        mockMvc.perform(post("/shelves/" + livingRoom + "/organization"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rows[0].copies[*].title", contains("Akira", "Vagabond 1", "Vagabond 2")))
+                .andExpect(jsonPath("$.rows[1].copies[*].title", contains("Duna", "O Hobbit")));
+    }
+
+    @Test
     void takesCopiesOffOnlyThisShelf() throws Exception {
         Integer bedroom = create("Quarto");
         place(livingRoom, rowOf(livingRoom, 0), dune);
@@ -227,6 +275,21 @@ class ShelfControllerTest extends IntegrationTest {
     private Integer register(String title) {
         return copies.register(new CopyRequest(title, null, List.of("Autor"), null, null, null, null, null,
                 null, null, null, null)).id();
+    }
+
+    private Integer register(String title, String series, int volume) {
+        return copies.register(new CopyRequest(title, null, List.of("Autor"), null, null, null, null, series,
+                volume, null, null, null)).id();
+    }
+
+    private String layout(Object... rowsAndCopies) {
+        List<String> rows = new java.util.ArrayList<>();
+        for (int index = 0; index < rowsAndCopies.length; index += 2) {
+            @SuppressWarnings("unchecked")
+            List<Integer> ids = (List<Integer>) rowsAndCopies[index + 1];
+            rows.add("{\"rowId\": " + rowsAndCopies[index] + ", \"copyIds\": " + ids + "}");
+        }
+        return "{\"rows\": [" + String.join(",", rows) + "]}";
     }
 
     private Integer create(String name) throws Exception {
