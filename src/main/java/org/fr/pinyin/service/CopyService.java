@@ -5,8 +5,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.fr.pinyin.domain.Copy;
-import org.fr.pinyin.domain.Isbn;
-import org.fr.pinyin.domain.SearchText;
 import org.fr.pinyin.dto.CollectionNameResponse;
 import org.fr.pinyin.dto.CopyPageResponse;
 import org.fr.pinyin.dto.CopyResponse;
@@ -24,7 +22,6 @@ import org.fr.pinyin.mapper.LoanDtoMapper;
 import org.fr.pinyin.mapper.LoanMapper;
 import org.fr.pinyin.mapper.RemovalDtoMapper;
 import org.fr.pinyin.mapper.RemovalMapper;
-import org.fr.pinyin.repository.AuthorCredit;
 import org.fr.pinyin.repository.CopyRemovalRepository;
 import org.fr.pinyin.repository.CopyRepository;
 import org.fr.pinyin.repository.CopySorting;
@@ -49,11 +46,13 @@ public class CopyService {
     private final LoanMapper loanMapper;
     private final LoanDtoMapper loanDtoMapper;
     private final CopyMembership membership;
+    private final CopyTextSearch textSearch;
 
     public CopyService(CopyRepository repository, CopyMapper mapper, CopyDtoMapper dtoMapper,
             CoverColorPicker coverColorPicker, Clock clock, CopyRemovalRepository removals,
             RemovalMapper removalMapper, RemovalDtoMapper removalDtoMapper, LoanRepository loans,
-            LoanMapper loanMapper, LoanDtoMapper loanDtoMapper, CopyMembership membership) {
+            LoanMapper loanMapper, LoanDtoMapper loanDtoMapper, CopyMembership membership,
+            CopyTextSearch textSearch) {
         this.repository = repository;
         this.mapper = mapper;
         this.dtoMapper = dtoMapper;
@@ -66,6 +65,7 @@ public class CopyService {
         this.loanMapper = loanMapper;
         this.loanDtoMapper = loanDtoMapper;
         this.membership = membership;
+        this.textSearch = textSearch;
     }
 
     @Transactional
@@ -100,13 +100,11 @@ public class CopyService {
 
     @Transactional(readOnly = true)
     public CopyPageResponse search(CopySearchRequest request) {
-        String query = request.query();
-        String isbn = Isbn.isValid(query) ? new Isbn(query).value() : null;
-        String part = SearchText.normalize(query);
+        TextMatch text = textSearch.match(request.query(), request.searchAuthors());
         Page<CopyEntity> page = repository.search(
-                LikePattern.containing(part),
-                isbn,
-                request.searchAuthors() ? worksByAuthorsMatching(part) : List.of(),
+                text.titlePattern(),
+                text.isbn(),
+                text.authorWorkIds(),
                 request.collectionId(),
                 request.excludedCollectionId(),
                 request.lent(),
@@ -126,15 +124,6 @@ public class CopyService {
                 .map(mapper::toDomain)
                 .map(copy -> dtoMapper.toListed(
                         copy, lent.contains(copy.getId()), collections.getOrDefault(copy.getId(), List.of())))
-                .toList();
-    }
-
-    /** Author names are compared here, because the database cannot ignore their accents. */
-    private List<Integer> worksByAuthorsMatching(String part) {
-        return repository.findAuthorCredits().stream()
-                .filter(credit -> SearchText.normalize(credit.author()).contains(part))
-                .map(AuthorCredit::workId)
-                .distinct()
                 .toList();
     }
 
