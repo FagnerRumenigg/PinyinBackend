@@ -272,6 +272,8 @@ Lista as coleções. `query` filtra por parte do nome, ignorando maiúsculas e a
 
 `preview` traz até 3 exemplares, no formato da listagem, os últimos cadastrados primeiro. Quem saiu do acervo não aparece nem conta; ao ser restaurado, volta.
 
+A resposta vem em páginas: `page` (começa em 0) e `size` (padrão 24, máximo 100), no formato `{ "items": [], "page": 0, "size": 24, "totalElements": 0, "totalPages": 0 }`. Com `ids` (repetido ou separado por vírgula), traz apenas aquelas coleções.
+
 ### `POST /collections`, `GET`, `PUT` e `DELETE /collections/{id}`
 
 Corpo: `name` (obrigatório e sem repetir, ignorando maiúsculas e acentos) e `description`. Criar responde `201`; excluir responde `204` e apaga só a coleção, os exemplares ficam. Os exemplares de uma coleção são listados em `GET /copies?collectionId={id}`.

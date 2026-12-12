@@ -4,6 +4,7 @@ import java.util.List;
 import org.fr.pinyin.domain.CopyCollection;
 import org.fr.pinyin.domain.SearchText;
 import org.fr.pinyin.dto.CollectionCopiesRequest;
+import org.fr.pinyin.dto.CollectionPageResponse;
 import org.fr.pinyin.dto.CollectionRequest;
 import org.fr.pinyin.dto.CollectionResponse;
 import org.fr.pinyin.dto.CollectionSearchRequest;
@@ -22,6 +23,8 @@ import org.fr.pinyin.repository.CollectionRepository;
 import org.fr.pinyin.repository.CollectionSorting;
 import org.fr.pinyin.repository.CopyRemovalRepository;
 import org.fr.pinyin.repository.CopyRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,11 +64,16 @@ public class CollectionService {
     }
 
     @Transactional(readOnly = true)
-    public List<CollectionResponse> search(CollectionSearchRequest request) {
+    public CollectionPageResponse search(CollectionSearchRequest request) {
         String pattern = LikePattern.containing(SearchText.normalize(request.query()));
-        return collections.search(pattern, CollectionSorting.of(request.sort())).stream()
-                .map(this::describe)
-                .toList();
+        Page<CopyCollectionEntity> page = collections.search(
+                pattern,
+                !request.ids().isEmpty(),
+                request.ids(),
+                PageRequest.of(request.page(), request.size(), CollectionSorting.of(request.sort())));
+        return new CollectionPageResponse(
+                page.getContent().stream().map(this::describe).toList(),
+                request.page(), request.size(), page.getTotalElements(), page.getTotalPages());
     }
 
     @Transactional(readOnly = true)

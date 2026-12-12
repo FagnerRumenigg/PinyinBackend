@@ -94,11 +94,25 @@ class CollectionControllerTest extends IntegrationTest {
         create("Terror");
 
         mockMvc.perform(get("/collections"))
-                .andExpect(jsonPath("$[*].name", contains("Favoritos", "Ficção", "Terror")));
+                .andExpect(jsonPath("$.items[*].name", contains("Favoritos", "Ficção", "Terror")));
         mockMvc.perform(get("/collections").param("sort", "NAME_DESC"))
-                .andExpect(jsonPath("$[0].name").value("Terror"));
+                .andExpect(jsonPath("$.items[0].name").value("Terror"));
         mockMvc.perform(get("/collections").param("query", "ficcao"))
-                .andExpect(jsonPath("$[*].name", contains("Ficção")));
+                .andExpect(jsonPath("$.items[*].name", contains("Ficção")));
+    }
+
+    @Test
+    void listsOnePageAtATimeOrOnlyTheAskedOnes() throws Exception {
+        Integer horror = create("Terror");
+        create("Ficção");
+
+        mockMvc.perform(get("/collections").param("size", "2").param("page", "1"))
+                .andExpect(jsonPath("$.items[*].name", contains("Terror")))
+                .andExpect(jsonPath("$.totalElements").value(3))
+                .andExpect(jsonPath("$.totalPages").value(2));
+        mockMvc.perform(get("/collections").param("ids", String.valueOf(horror), String.valueOf(favorites)))
+                .andExpect(jsonPath("$.items[*].name", contains("Favoritos", "Terror")));
+        mockMvc.perform(get("/collections").param("size", "101")).andExpect(status().isBadRequest());
     }
 
     @Test
