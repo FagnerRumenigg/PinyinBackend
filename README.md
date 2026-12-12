@@ -304,6 +304,14 @@ Todos os exemplares da estante que estão no acervo devem vir, cada um uma vez; 
 
 Organiza a estante sozinha, sem corpo: por série, volume e depois título (quem não tem série vem depois). Cada prateleira mantém a quantidade de livros que já tinha, e cada série vira uma pilha. Responde a estante atualizada.
 
+### `GET` e `PUT /cover-tones`
+
+As cores das capas sem imagem. O `GET` devolve a paleta inteira (`available`) e os tons em uso (`selected`); enquanto nada for escolhido, são os seis originais. O `PUT` recebe `{"selected": ["#1F4260"]}`, com ao menos um tom da paleta; só os livros cadastrados depois sorteiam entre eles.
+
+### `POST /cover-tones/application`
+
+Sorteia de novo, entre os tons em uso, a cor de todos os livros já cadastrados e dos desejos. Responde `204`.
+
 ### `GET /catalog/search`
 
 Procura edições pelo título (`title`, obrigatório) na Open Library. Responde `200` com até 5 resultados, no mesmo formato da busca por ISBN, ou uma lista vazia. Só edições com ISBN brasileiro entram; a editora e a edição podem não ser as do seu exemplar. Responde `400` sem título e `503` com o catálogo indisponível.
