@@ -18,7 +18,7 @@ public interface CopyRepository extends JpaRepository<CopyEntity, Integer> {
                 where removal.copy = copy and removal.restoredAt is null)
             """;
 
-    /** What was typed and, optionally, the collection to look in or to leave out. */
+    /** What was typed and, optionally, the collection to look in or to leave out, and whether on no shelf. */
     String MATCHES = """
             (copy.edition.work.searchTitle like :titlePattern escape '\\' or copy.edition.isbn = :isbn
                 or copy.edition.work.id in :authorWorkIds)
@@ -28,6 +28,9 @@ public interface CopyRepository extends JpaRepository<CopyEntity, Integer> {
             and (:excludedCollectionId is null or not exists (
                 select excluded.id from CopyCollectionEntity excluded join excluded.copies other
                 where excluded.id = :excludedCollectionId and other = copy))
+            and (:unplaced = false or not exists (
+                select placement.copyId from ShelfCopyEntity placement
+                where placement.copy = copy))
             and (:lent is null
                 or (:lent = true and exists (
                     select loan.id from LoanEntity loan
@@ -56,6 +59,7 @@ public interface CopyRepository extends JpaRepository<CopyEntity, Integer> {
             @Param("collectionId") Integer collectionId,
             @Param("excludedCollectionId") Integer excludedCollectionId,
             @Param("lent") Boolean lent,
+            @Param("unplaced") boolean unplaced,
             Pageable pageable);
 
     @Query("select new org.fr.pinyin.repository.AuthorCredit(work.id, author) from WorkEntity work join work.authors author")

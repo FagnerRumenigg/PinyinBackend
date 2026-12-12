@@ -1,0 +1,82 @@
+package org.fr.pinyin.controller;
+
+import jakarta.validation.Valid;
+import java.net.URI;
+import java.util.List;
+import org.fr.pinyin.dto.ShelfCopiesRequest;
+import org.fr.pinyin.dto.ShelfDetailResponse;
+import org.fr.pinyin.dto.ShelfRequest;
+import org.fr.pinyin.dto.ShelfResponse;
+import org.fr.pinyin.service.ShelfService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/shelves")
+public class ShelfController {
+
+    private final ShelfService service;
+
+    public ShelfController(ShelfService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public List<ShelfResponse> list() {
+        return service.list();
+    }
+
+    @GetMapping("/{id}")
+    public ShelfDetailResponse findById(@PathVariable Integer id) {
+        return service.findById(id);
+    }
+
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ShelfDetailResponse> create(@Valid @RequestBody ShelfRequest request) {
+        ShelfDetailResponse shelf = service.create(request);
+        return ResponseEntity.created(URI.create("/shelves/" + shelf.id())).body(shelf);
+    }
+
+    @PutMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ShelfDetailResponse update(@PathVariable Integer id, @Valid @RequestBody ShelfRequest request) {
+        return service.update(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Integer id) {
+        service.delete(id);
+    }
+
+    @PostMapping("/{id}/rows")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ShelfDetailResponse addRow(@PathVariable Integer id) {
+        return service.addRow(id);
+    }
+
+    @DeleteMapping("/{id}/rows/{rowId}")
+    public ShelfDetailResponse removeRow(@PathVariable Integer id, @PathVariable Integer rowId) {
+        return service.removeRow(id, rowId);
+    }
+
+    @PostMapping(path = "/{id}/rows/{rowId}/copies", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ShelfDetailResponse place(
+            @PathVariable Integer id, @PathVariable Integer rowId, @Valid @RequestBody ShelfCopiesRequest request) {
+        return service.place(id, rowId, request);
+    }
+
+    @PostMapping(path = "/{id}/copies/removal", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ShelfDetailResponse takeOut(@PathVariable Integer id, @Valid @RequestBody ShelfCopiesRequest request) {
+        return service.takeOut(id, request);
+    }
+}

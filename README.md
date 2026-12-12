@@ -86,6 +86,7 @@ Lista e busca exemplares. Todos os parâmetros são opcionais.
 | `sort` | `SHELF`, `TITLE`, `TITLE_DESC` ou `NEWEST` | `SHELF` |
 | `collectionId` | Só os exemplares desta coleção | — |
 | `excludedCollectionId` | Só os que não estão nesta coleção | — |
+| `unplaced` | `true`: só os que não estão em nenhuma estante | `false` |
 | `searchAuthors` | `true` para `query` também procurar no nome dos autores | `false` |
 
 Na ordem `SHELF`, os exemplares de uma série ficam juntos, ordenados pelo volume. `TITLE` e `TITLE_DESC` ordenam pelo título (A–Z e Z–A) e `NEWEST` traz primeiro os últimos cadastrados.
@@ -264,6 +265,28 @@ Colocam exemplares na coleção, sem repetir, ou os retiram dela sem removê-los
 ```
 
 Respondem a coleção atualizada. Colocar um exemplar fora do acervo responde `409`.
+
+### `GET /shelves`
+
+Lista as estantes por nome: `id`, `name`, `rowCount` (prateleiras) e `copyCount` (só exemplares que estão no acervo).
+
+### `POST /shelves`, `GET`, `PUT` e `DELETE /shelves/{id}`
+
+Corpo: `name` (obrigatório e sem repetir, ignorando maiúsculas e acentos). Uma estante nova nasce com uma prateleira. Criar responde `201`. `GET` e as demais respostas trazem `rows`: cada prateleira com `id`, `position` (a partir de 1) e `copies`, no formato resumido e na ordem em que estão. Não há limite de exemplares por prateleira. Excluir responde `204` e os exemplares ficam na biblioteca, sem estante.
+
+### `POST /shelves/{id}/rows` e `DELETE /shelves/{id}/rows/{rowId}`
+
+Acrescentam uma prateleira no fim, `201`, ou removem uma, renumerando as outras. Os exemplares da prateleira removida ficam sem estante. A estante mantém ao menos uma prateleira (`400` ao tentar remover a última).
+
+### `POST /shelves/{id}/rows/{rowId}/copies` e `POST /shelves/{id}/copies/removal`
+
+Colocam exemplares no fim de uma prateleira, tirando-os de onde estavam, ou os tiram da estante sem removê-los do acervo.
+
+```json
+{ "copyIds": [1, 2] }
+```
+
+Respondem a estante atualizada. Colocar um exemplar fora do acervo responde `409`. Quem saiu do acervo não aparece nem conta na estante; ao ser restaurado, volta ao lugar.
 
 ### `GET /catalog/search`
 
