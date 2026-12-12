@@ -210,6 +210,40 @@ class ShelfControllerTest extends IntegrationTest {
     }
 
     @Test
+    void keepsThePilesTheUserMade() throws Exception {
+        Integer emma = register("Emma");
+        Integer first = rowOf(livingRoom, 0);
+        place(livingRoom, first, dune, hobbit, emma);
+
+        send(put("/shelves/" + livingRoom + "/layout"),
+                "{\"rows\": [{\"rowId\": " + first + ", \"copyIds\": [" + dune + "," + hobbit + "," + emma
+                        + "], \"pileStarts\": [" + hobbit + "]}]}")
+                .andExpect(jsonPath("$.rows[0].copies[*].startsPile", contains(false, true, false)));
+
+        // Without saying anything about piles, they stay
+        send(put("/shelves/" + livingRoom + "/layout"), layout(first, List.of(dune, hobbit, emma)))
+                .andExpect(jsonPath("$.rows[0].copies[*].startsPile", contains(false, true, false)));
+
+        // The pile goes on with the next copy when its first one leaves
+        send(post("/shelves/" + livingRoom + "/copies/removal"), copyIds(hobbit))
+                .andExpect(jsonPath("$.rows[0].copies[*].title", contains("Duna", "Emma")))
+                .andExpect(jsonPath("$.rows[0].copies[*].startsPile", contains(false, true)));
+    }
+
+    @Test
+    void organizingGivesEachSeriesItsOwnPile() throws Exception {
+        Integer vagabond1 = register("Vagabond 1", "Vagabond", 1);
+        Integer vagabond2 = register("Vagabond 2", "Vagabond", 2);
+        Integer akira = register("Akira", "Akira", 1);
+        place(livingRoom, rowOf(livingRoom, 0), dune, vagabond2, akira, vagabond1, hobbit);
+
+        mockMvc.perform(post("/shelves/" + livingRoom + "/organization"))
+                .andExpect(jsonPath("$.rows[0].copies[*].title",
+                        contains("Akira", "Vagabond 1", "Vagabond 2", "Duna", "O Hobbit")))
+                .andExpect(jsonPath("$.rows[0].copies[*].startsPile", contains(false, true, false, true, false)));
+    }
+
+    @Test
     void takesCopiesOffOnlyThisShelf() throws Exception {
         Integer bedroom = create("Quarto");
         place(livingRoom, rowOf(livingRoom, 0), dune);

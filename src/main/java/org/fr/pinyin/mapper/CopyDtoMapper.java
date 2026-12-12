@@ -83,7 +83,7 @@ public class CopyDtoMapper {
                 edition.getCoverPath());
     }
 
-    public ShelfCopyResponse toShelved(Copy copy, boolean lent) {
+    public ShelfCopyResponse toShelved(Copy copy, boolean lent, boolean startsPile) {
         CopySummaryResponse summary = toSummary(copy);
         return new ShelfCopyResponse(
                 summary.id(),
@@ -95,7 +95,8 @@ public class CopyDtoMapper {
                 summary.isbn(),
                 summary.fallbackCoverColor(),
                 summary.coverId(),
-                lent);
+                lent,
+                startsPile);
     }
 
     public ListedCopyResponse toListed(Copy copy, boolean lent, List<CollectionNameResponse> collections) {

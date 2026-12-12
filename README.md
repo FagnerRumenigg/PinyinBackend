@@ -272,7 +272,7 @@ Lista as estantes por nome: `id`, `name`, `rowCount` (prateleiras) e `copyCount`
 
 ### `POST /shelves`, `GET`, `PUT` e `DELETE /shelves/{id}`
 
-Corpo: `name` (obrigatório e sem repetir, ignorando maiúsculas e acentos). Uma estante nova nasce com uma prateleira. Criar responde `201`. `GET` e as demais respostas trazem `rows`: cada prateleira com `id`, `position` (a partir de 1) e `copies`, no formato resumido (com `lent`, se o exemplar está emprestado) e na ordem em que estão. Não há limite de exemplares por prateleira. Excluir responde `204` e os exemplares ficam na biblioteca, sem estante.
+Corpo: `name` (obrigatório e sem repetir, ignorando maiúsculas e acentos). Uma estante nova nasce com uma prateleira. Criar responde `201`. `GET` e as demais respostas trazem `rows`: cada prateleira com `id`, `position` (a partir de 1) e `copies`, no formato resumido (com `lent`, se o exemplar está emprestado, e `startsPile`, se uma nova pilha começa nele) e na ordem em que estão. Não há limite de exemplares por prateleira. Excluir responde `204` e os exemplares ficam na biblioteca, sem estante.
 
 ### `POST /shelves/{id}/rows` e `DELETE /shelves/{id}/rows/{rowId}`
 
@@ -293,14 +293,16 @@ Respondem a estante atualizada. Colocar um exemplar fora do acervo responde `409
 Grava como a estante está arrumada: cada prateleira com seus exemplares, na ordem em que estão. Serve para reordenar e para mover livros entre prateleiras.
 
 ```json
-{ "rows": [ { "rowId": 1, "copyIds": [3, 1] }, { "rowId": 2, "copyIds": [2] } ] }
+{ "rows": [ { "rowId": 1, "copyIds": [3, 1], "pileStarts": [1] }, { "rowId": 2, "copyIds": [2] } ] }
 ```
+
+`pileStarts` diz em quais exemplares da prateleira começa uma nova pilha (o primeiro já começa uma, sem precisar marcar). Sem o campo, as pilhas ficam como estão.
 
 Todos os exemplares da estante que estão no acervo devem vir, cada um uma vez; senão responde `400` (campo `rows`), para que uma tela desatualizada não perca livros. Prateleira inexistente responde `404`. Responde a estante atualizada.
 
 ### `POST /shelves/{id}/organization`
 
-Organiza a estante sozinha, sem corpo: por série, volume e depois título (quem não tem série vem depois). Cada prateleira mantém a quantidade de livros que já tinha. Responde a estante atualizada.
+Organiza a estante sozinha, sem corpo: por série, volume e depois título (quem não tem série vem depois). Cada prateleira mantém a quantidade de livros que já tinha, e cada série vira uma pilha. Responde a estante atualizada.
 
 ### `GET /catalog/search`
 

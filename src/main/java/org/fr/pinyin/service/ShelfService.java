@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import org.fr.pinyin.domain.SearchText;
 import org.fr.pinyin.domain.Shelf;
@@ -149,6 +150,8 @@ public class ShelfService {
             if (placement == null) {
                 placements.save(new ShelfCopyEntity(copy, row, position));
             } else {
+                // It joins the last pile of where it arrives
+                leavePile(placement);
                 placement.moveTo(row, position);
             }
             position++;
@@ -164,7 +167,10 @@ public class ShelfService {
         for (Integer copyId : request.copyIds()) {
             placements.findById(copyId)
                     .filter(placement -> placement.getRow().getShelf().getId().equals(id))
-                    .ifPresent(placements::delete);
+                    .ifPresent(placement -> {
+                        leavePile(placement);
+                        placements.delete(placement);
+                    });
         }
         placements.flush();
         return describe(shelf);
@@ -190,6 +196,9 @@ public class ShelfService {
                     throw outdatedLayout();
                 }
                 placement.moveTo(row, position++);
+                if (layout.pileStarts() != null) {
+                    placement.setStartsPile(layout.pileStarts().contains(copyId));
+                }
             }
         }
         if (seen.size() != onShelf.size()) {
@@ -201,7 +210,7 @@ public class ShelfService {
 
     /**
      * Sorts the copies of the shelf by series, volume and then title, keeping how many are on each
-     * level. Copies without a series come after the ones with it.
+     * level. Copies without a series come after the ones with it. Each series gets its own pile.
      */
     @Transactional
     public ShelfDetailResponse organize(Integer id) {
@@ -216,8 +225,13 @@ public class ShelfService {
 
         int next = 0;
         for (ShelfRowEntity row : shelf.getRows()) {
+            String series = null;
             for (int position = 1; position <= sizes.get(row.getId()); position++) {
-                sorted.get(next++).moveTo(row, position);
+                ShelfCopyEntity placement = sorted.get(next++);
+                String previous = series;
+                series = placement.getCopy().getEdition().getSearchSeries();
+                placement.moveTo(row, position);
+                placement.setStartsPile(position > 1 && !Objects.equals(previous, series));
             }
         }
         placements.flush();
@@ -237,6 +251,16 @@ public class ShelfService {
                 "A estante mudou. Atualize a tela e organize de novo.");
     }
 
+    /** A copy that leaves the beginning of a pile hands the pile to the one that was after it. */
+    private void leavePile(ShelfCopyEntity placement) {
+        if (placement.isStartsPile()) {
+            placements.findFirstByRowIdAndPositionGreaterThanOrderByPosition(
+                            placement.getRow().getId(), placement.getPosition())
+                    .ifPresent(next -> next.setStartsPile(true));
+            placement.setStartsPile(false);
+        }
+    }
+
     private ShelfDetailResponse describe(ShelfEntity shelf) {
         List<ShelfCopyEntity> shelved = placements.findInLibraryOf(shelf.getId());
         Set<Integer> lent = loans.findLentAmong(
@@ -246,7 +270,8 @@ public class ShelfService {
             byRow.computeIfAbsent(placement.getRow().getId(), key -> new ArrayList<>())
                     .add(copyDtoMapper.toShelved(
                             copyMapper.toDomain(placement.getCopy()),
-                            lent.contains(placement.getCopy().getId())));
+                            lent.contains(placement.getCopy().getId()),
+                            placement.isStartsPile()));
         }
         List<ShelfRowResponse> rows = shelf.getRows().stream()
                 .map(row -> new ShelfRowResponse(row.getId(), row.getPosition(), byRow.getOrDefault(row.getId(), List.of())))
