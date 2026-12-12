@@ -28,6 +28,8 @@ public class ShelfCopyEntity {
 
     private int position;
 
+    private boolean startsPile;
+
     protected ShelfCopyEntity() {
     }
 
@@ -47,6 +49,14 @@ public class ShelfCopyEntity {
 
     public int getPosition() {
         return position;
+    }
+
+    public boolean isStartsPile() {
+        return startsPile;
+    }
+
+    public void setStartsPile(boolean startsPile) {
+        this.startsPile = startsPile;
     }
 
     public void moveTo(ShelfRowEntity row, int position) {
