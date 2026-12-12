@@ -14,6 +14,8 @@ import org.fr.pinyin.dto.ShelfCopiesRequest;
 import org.fr.pinyin.dto.ShelfCopyResponse;
 import org.fr.pinyin.dto.ShelfDetailResponse;
 import org.fr.pinyin.dto.ShelfLayoutRequest;
+import org.fr.pinyin.dto.ShelfListRequest;
+import org.fr.pinyin.dto.ShelfPageResponse;
 import org.fr.pinyin.dto.ShelfRowLayoutRequest;
 import org.fr.pinyin.dto.ShelfRequest;
 import org.fr.pinyin.dto.ShelfResponse;
@@ -35,6 +37,9 @@ import org.fr.pinyin.repository.CopyRepository;
 import org.fr.pinyin.repository.LoanRepository;
 import org.fr.pinyin.repository.ShelfCopyRepository;
 import org.fr.pinyin.repository.ShelfRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -77,12 +82,16 @@ public class ShelfService {
     }
 
     @Transactional(readOnly = true)
-    public List<ShelfResponse> list() {
-        return shelves.findAllByOrderBySearchName().stream()
+    public ShelfPageResponse list(ShelfListRequest request) {
+        Page<ShelfEntity> page = shelves.findAll(
+                PageRequest.of(request.page(), request.size(), Sort.by("searchName")));
+        List<ShelfResponse> items = page.getContent().stream()
                 .map(shelf -> new ShelfResponse(
                         shelf.getId(), shelf.getName(), shelf.getRows().size(),
                         placements.countInLibraryOf(shelf.getId())))
                 .toList();
+        return new ShelfPageResponse(
+                items, request.page(), request.size(), page.getTotalElements(), page.getTotalPages());
     }
 
     @Transactional(readOnly = true)

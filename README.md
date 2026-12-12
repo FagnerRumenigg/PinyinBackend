@@ -290,7 +290,7 @@ Respondem a coleção atualizada. Colocar um exemplar fora do acervo responde `4
 
 ### `GET /shelves`
 
-Lista as estantes por nome: `id`, `name`, `rowCount` (prateleiras) e `copyCount` (só exemplares que estão no acervo).
+Lista as estantes por nome: `id`, `name`, `rowCount` (prateleiras) e `copyCount` (só exemplares que estão no acervo). A lista vem em páginas, por ordem de nome: `page` (começa em 0) e `size` (padrão 24, máximo 100), no mesmo formato de `GET /collections`.
 
 ### `POST /shelves`, `GET`, `PUT` e `DELETE /shelves/{id}`
 

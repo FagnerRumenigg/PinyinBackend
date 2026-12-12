@@ -94,10 +94,14 @@ class ShelfControllerTest extends IntegrationTest {
         send(post("/shelves/" + livingRoom + "/rows"), "{}");
 
         mockMvc.perform(get("/shelves"))
-                .andExpect(jsonPath("$[*].name", contains("Quarto", "Sala")))
-                .andExpect(jsonPath("$[1].rowCount").value(2))
-                .andExpect(jsonPath("$[1].copyCount").value(2))
-                .andExpect(jsonPath("$[0].copyCount").value(0));
+                .andExpect(jsonPath("$.items[*].name", contains("Quarto", "Sala")))
+                .andExpect(jsonPath("$.items[1].rowCount").value(2))
+                .andExpect(jsonPath("$.items[1].copyCount").value(2))
+                .andExpect(jsonPath("$.items[0].copyCount").value(0));
+        mockMvc.perform(get("/shelves").param("size", "1").param("page", "1"))
+                .andExpect(jsonPath("$.items[*].name", contains("Sala")))
+                .andExpect(jsonPath("$.totalElements").value(2))
+                .andExpect(jsonPath("$.totalPages").value(2));
     }
 
     @Test
@@ -276,7 +280,7 @@ class ShelfControllerTest extends IntegrationTest {
         send(post("/copies/" + dune + "/removal"), "{\"removedOn\": \"2026-01-10\"}");
 
         mockMvc.perform(get("/shelves/" + livingRoom)).andExpect(jsonPath("$.rows[0].copies", empty()));
-        mockMvc.perform(get("/shelves")).andExpect(jsonPath("$[0].copyCount").value(0));
+        mockMvc.perform(get("/shelves")).andExpect(jsonPath("$.items[0].copyCount").value(0));
         place(livingRoom, rowOf(livingRoom, 0), dune).andExpect(status().isConflict());
 
         mockMvc.perform(delete("/copies/" + dune + "/removal"));
