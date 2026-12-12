@@ -5,6 +5,7 @@ import java.net.URI;
 import java.util.List;
 import org.fr.pinyin.dto.ShelfCopiesRequest;
 import org.fr.pinyin.dto.ShelfDetailResponse;
+import org.fr.pinyin.dto.ShelfLayoutRequest;
 import org.fr.pinyin.dto.ShelfRequest;
 import org.fr.pinyin.dto.ShelfResponse;
 import org.fr.pinyin.service.ShelfService;
@@ -78,5 +79,15 @@ public class ShelfController {
     @PostMapping(path = "/{id}/copies/removal", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ShelfDetailResponse takeOut(@PathVariable Integer id, @Valid @RequestBody ShelfCopiesRequest request) {
         return service.takeOut(id, request);
+    }
+
+    @PutMapping(path = "/{id}/layout", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ShelfDetailResponse arrange(@PathVariable Integer id, @Valid @RequestBody ShelfLayoutRequest request) {
+        return service.arrange(id, request);
+    }
+
+    @PostMapping("/{id}/organization")
+    public ShelfDetailResponse organize(@PathVariable Integer id) {
+        return service.organize(id);
     }
 }

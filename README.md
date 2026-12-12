@@ -288,6 +288,20 @@ Colocam exemplares no fim de uma prateleira, tirando-os de onde estavam, ou os t
 
 Respondem a estante atualizada. Colocar um exemplar fora do acervo responde `409`. Quem saiu do acervo não aparece nem conta na estante; ao ser restaurado, volta ao lugar.
 
+### `PUT /shelves/{id}/layout`
+
+Grava como a estante está arrumada: cada prateleira com seus exemplares, na ordem em que estão. Serve para reordenar e para mover livros entre prateleiras.
+
+```json
+{ "rows": [ { "rowId": 1, "copyIds": [3, 1] }, { "rowId": 2, "copyIds": [2] } ] }
+```
+
+Todos os exemplares da estante que estão no acervo devem vir, cada um uma vez; senão responde `400` (campo `rows`), para que uma tela desatualizada não perca livros. Prateleira inexistente responde `404`. Responde a estante atualizada.
+
+### `POST /shelves/{id}/organization`
+
+Organiza a estante sozinha, sem corpo: por série, volume e depois título (quem não tem série vem depois). Cada prateleira mantém a quantidade de livros que já tinha. Responde a estante atualizada.
+
 ### `GET /catalog/search`
 
 Procura edições pelo título (`title`, obrigatório) na Open Library. Responde `200` com até 5 resultados, no mesmo formato da busca por ISBN, ou uma lista vazia. Só edições com ISBN brasileiro entram; a editora e a edição podem não ser as do seu exemplar. Responde `400` sem título e `503` com o catálogo indisponível.

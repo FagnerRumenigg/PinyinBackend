@@ -1,13 +1,19 @@
 package org.fr.pinyin.service;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.fr.pinyin.domain.SearchText;
 import org.fr.pinyin.domain.Shelf;
 import org.fr.pinyin.dto.CopySummaryResponse;
 import org.fr.pinyin.dto.ShelfCopiesRequest;
 import org.fr.pinyin.dto.ShelfDetailResponse;
+import org.fr.pinyin.dto.ShelfLayoutRequest;
+import org.fr.pinyin.dto.ShelfRowLayoutRequest;
 import org.fr.pinyin.dto.ShelfRequest;
 import org.fr.pinyin.dto.ShelfResponse;
 import org.fr.pinyin.dto.ShelfRowResponse;
@@ -159,6 +165,73 @@ public class ShelfService {
         }
         placements.flush();
         return describe(shelf);
+    }
+
+    /**
+     * Puts every copy of the shelf where the user left it. All the copies that are in the library
+     * and on this shelf must come, each once, so that nothing is lost by an outdated screen.
+     */
+    @Transactional
+    public ShelfDetailResponse arrange(Integer id, ShelfLayoutRequest request) {
+        ShelfEntity shelf = load(id);
+        Map<Integer, ShelfCopyEntity> onShelf = new LinkedHashMap<>();
+        placements.findInLibraryOf(id).forEach(placement -> onShelf.put(placement.getCopy().getId(), placement));
+
+        Set<Integer> seen = new HashSet<>();
+        for (ShelfRowLayoutRequest layout : request.rows()) {
+            ShelfRowEntity row = rowOf(shelf, layout.rowId());
+            int position = 1;
+            for (Integer copyId : layout.copyIds()) {
+                ShelfCopyEntity placement = onShelf.get(copyId);
+                if (placement == null || !seen.add(copyId)) {
+                    throw outdatedLayout();
+                }
+                placement.moveTo(row, position++);
+            }
+        }
+        if (seen.size() != onShelf.size()) {
+            throw outdatedLayout();
+        }
+        placements.flush();
+        return describe(shelf);
+    }
+
+    /**
+     * Sorts the copies of the shelf by series, volume and then title, keeping how many are on each
+     * level. Copies without a series come after the ones with it.
+     */
+    @Transactional
+    public ShelfDetailResponse organize(Integer id) {
+        ShelfEntity shelf = load(id);
+        List<ShelfCopyEntity> current = placements.findInLibraryOf(id);
+        List<ShelfCopyEntity> sorted = new ArrayList<>(current);
+        sorted.sort(BY_SERIES_VOLUME_AND_TITLE);
+
+        Map<Integer, Integer> sizes = new LinkedHashMap<>();
+        shelf.getRows().forEach(row -> sizes.put(row.getId(), 0));
+        current.forEach(placement -> sizes.merge(placement.getRow().getId(), 1, Integer::sum));
+
+        int next = 0;
+        for (ShelfRowEntity row : shelf.getRows()) {
+            for (int position = 1; position <= sizes.get(row.getId()); position++) {
+                sorted.get(next++).moveTo(row, position);
+            }
+        }
+        placements.flush();
+        return describe(shelf);
+    }
+
+    private static final Comparator<ShelfCopyEntity> BY_SERIES_VOLUME_AND_TITLE = Comparator
+            .comparing((ShelfCopyEntity placement) -> placement.getCopy().getEdition().getSearchSeries(),
+                    Comparator.nullsLast(Comparator.naturalOrder()))
+            .thenComparing(placement -> placement.getCopy().getEdition().getVolume(),
+                    Comparator.nullsFirst(Comparator.naturalOrder()))
+            .thenComparing(placement -> placement.getCopy().getEdition().getWork().getSearchTitle(),
+                    Comparator.nullsLast(Comparator.naturalOrder()));
+
+    private InvalidFieldException outdatedLayout() {
+        return new InvalidFieldException("rows",
+                "A estante mudou. Atualize a tela e organize de novo.");
     }
 
     private ShelfDetailResponse describe(ShelfEntity shelf) {
