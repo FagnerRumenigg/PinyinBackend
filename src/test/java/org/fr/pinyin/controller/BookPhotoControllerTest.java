@@ -209,6 +209,51 @@ class BookPhotoControllerTest extends IntegrationTest {
     }
 
     @Test
+    void looksUpWhatWasReadElsewhereWithoutAnyKey() throws Exception {
+        ANSWERS.put(BOOK_PATH, new Answer(200, """
+                {"isbn": "9788581050485", "title": "O iluminado", "authors": ["Stephen King"],
+                 "publisher": "Suma das Letras", "cover_url": null}"""));
+
+        mockMvc.perform(reading("""
+                        {"title": " O iluminado ", "authors": ["Stephen King"], "isbn": "978-85-8105-048-5", "volume": 2}"""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("O iluminado"))
+                .andExpect(jsonPath("$.isbn").value(ISBN))
+                .andExpect(jsonPath("$.volume").value(2))
+                .andExpect(jsonPath("$.editions[0].publisher").value("Suma das Letras"));
+        assertThat(REQUESTS).extracting(Received::path).doesNotContain(AI_PATH);
+    }
+
+    @Test
+    void looksUpWhatWasReadByTitleAndDropsWhatIsNotAnIsbn() throws Exception {
+        ANSWERS.put(SEARCH_PATH, new Answer(200, """
+                {"docs": [{"author_name": ["Stephen King"], "editions": {"docs": [
+                  {"title": "O iluminado", "isbn": ["9788581050485"]}]}}]}"""));
+
+        mockMvc.perform(reading("""
+                        {"title": "O iluminado", "isbn": "não sei", "volume": -3}"""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isbn").doesNotExist())
+                .andExpect(jsonPath("$.volume").doesNotExist())
+                .andExpect(jsonPath("$.editions[0].isbn").value(ISBN));
+    }
+
+    @Test
+    void refusesAReadingWithNothingInIt() throws Exception {
+        mockMvc.perform(reading("""
+                        {"title": "  ", "authors": [], "publisher": "", "isbn": ""}"""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value("title"));
+    }
+
+    @Test
+    void refusesAReadingWithTooLongATitle() throws Exception {
+        mockMvc.perform(reading("{\"title\": \"" + "a".repeat(201) + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value("title"));
+    }
+
+    @Test
     void refusesWhatIsNotAnImage() throws Exception {
         saveKey();
 
@@ -233,6 +278,10 @@ class BookPhotoControllerTest extends IntegrationTest {
     void refusesAnotherTypeOfContent() throws Exception {
         mockMvc.perform(post("/catalog/image").contentType(MediaType.TEXT_PLAIN).content("texto"))
                 .andExpect(status().isUnsupportedMediaType());
+    }
+
+    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder reading(String json) {
+        return post("/catalog/reading").contentType(MediaType.APPLICATION_JSON).content(json);
     }
 
     private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder photo() {

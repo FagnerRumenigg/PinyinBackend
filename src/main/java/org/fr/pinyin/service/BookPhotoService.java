@@ -5,6 +5,7 @@ import org.fr.pinyin.client.BookImageReader;
 import org.fr.pinyin.domain.BookReading;
 import org.fr.pinyin.domain.CoverImage;
 import org.fr.pinyin.dto.BookPhotoResponse;
+import org.fr.pinyin.dto.BookReadingRequest;
 import org.fr.pinyin.dto.CatalogEditionResponse;
 import org.fr.pinyin.exception.CatalogEditionNotFoundException;
 import org.fr.pinyin.exception.CatalogUnavailableException;
@@ -27,7 +28,20 @@ public class BookPhotoService {
 
     public BookPhotoResponse read(byte[] content) {
         CoverImage photo = toPhoto(content);
-        BookReading reading = reader.read(photo, aiKey.require());
+        return describe(reader.read(photo, aiKey.require()));
+    }
+
+    /** For what was read elsewhere, as by the AI chat of the user: it is as untrusted as any other reading. */
+    public BookPhotoResponse lookUp(BookReadingRequest request) {
+        BookReading reading = new BookReading(request.title(), request.authors(), request.publisher(),
+                request.isbn(), request.volume());
+        if (reading.isEmpty()) {
+            throw new InvalidFieldException("title", "Informe ao menos o título, o autor ou o ISBN do livro.");
+        }
+        return describe(reading);
+    }
+
+    private BookPhotoResponse describe(BookReading reading) {
         return new BookPhotoResponse(reading.title(), reading.authors(), reading.publisher(), reading.isbn(),
                 reading.volume(), editionsOf(reading));
     }
