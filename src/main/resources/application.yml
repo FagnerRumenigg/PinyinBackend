@@ -21,3 +21,6 @@ pinyin:
     brasil-api-url: https://brasilapi.com.br
     open-library-url: https://openlibrary.org
     open-library-covers-url: https://covers.openlibrary.org
+  ai:
+    url: https://api.anthropic.com
+    model: claude-haiku-5-5
