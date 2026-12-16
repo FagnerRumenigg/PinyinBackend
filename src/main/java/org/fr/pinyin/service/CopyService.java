@@ -72,7 +72,13 @@ public class CopyService {
 
     @Transactional
     public CopyResponse register(CopyRequest request) {
-        Copy copy = dtoMapper.toDomain(request, coverColorPicker.pick(), clock.instant());
+        return register(request, coverColorPicker.pick());
+    }
+
+    /** For copies that must look alike, as the volumes of a series. */
+    @Transactional
+    public CopyResponse register(CopyRequest request, String fallbackCoverColor) {
+        Copy copy = dtoMapper.toDomain(request, fallbackCoverColor, clock.instant());
         CopyEntity saved = repository.save(mapper.toEntity(copy));
         membership.choose(saved, request.collectionIds());
         return dtoMapper.toResponse(mapper.toDomain(saved), null, null, membership.of(saved.getId()));

@@ -3,6 +3,7 @@ package org.fr.pinyin.controller;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -116,6 +117,27 @@ class ShelfControllerTest extends IntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.rows[*].position", contains(1, 2)))
                 .andExpect(jsonPath("$.rows[0].copies[*].title", contains("Duna")));
+    }
+
+    @Test
+    void namesALevelAndTakesTheNameAway() throws Exception {
+        String row = "/shelves/" + livingRoom + "/rows/" + rowOf(livingRoom, 0);
+
+        send(put(row), "{\"name\": \" Mangás \"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rows[0].name").value("Mangás"));
+        send(put(row), "{\"name\": \" \"}").andExpect(jsonPath("$.rows[0].name").value(nullValue()));
+    }
+
+    @Test
+    void refusesATooLongNameAndALevelOfAnotherShelf() throws Exception {
+        Integer bedroom = create("Quarto");
+
+        send(put("/shelves/" + livingRoom + "/rows/" + rowOf(livingRoom, 0)), "{\"name\": \"" + "a".repeat(61) + "\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value("name"));
+        send(put("/shelves/" + livingRoom + "/rows/" + rowOf(bedroom, 0)), "{\"name\": \"HQs\"}")
+                .andExpect(status().isNotFound());
     }
 
     @Test

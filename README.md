@@ -172,6 +172,22 @@ Nas respostas dos exemplares, `coverId` é `null` quando não há capa e muda qu
 
 As imagens ficam na pasta `covers`, ao lado do arquivo do banco. A cópia de segurança do banco não as inclui.
 
+### `POST /series/copies`
+
+Cadastra de uma vez os volumes de uma série, numerados de 1 a `volumes` (no máximo 200), todos com os mesmos dados e o mesmo tom de capa. `title` e `volumes` são obrigatórios; sem `series`, o título dá nome à série. Aceita ainda `series`, `type`, `authors`, `publisher`, `language`, `format` e `collectionIds`, como em `POST /copies`. O que é de cada exemplar, como estado e preço, se informa depois.
+
+```json
+{ "title": "Vinland Saga", "volumes": 27, "type": "MANGA", "authors": ["Makoto Yukimura"], "publisher": "Panini" }
+```
+
+Os volumes que a série já tem no acervo não são cadastrados de novo. A resposta (`201`) diz o que foi feito:
+
+```json
+{ "registered": 24, "skippedVolumes": [1, 2, 3] }
+```
+
+Responde `400` sem título, sem `volumes`, com mais de 200 ou com uma coleção que não existe; nesse caso nada é cadastrado.
+
 ### `GET /series`
 
 Lista as séries salvas, em ordem alfabética (no máximo 20). O parâmetro opcional `query` filtra por parte do nome, ignorando maiúsculas e acentos.
@@ -320,11 +336,21 @@ Lista as estantes por nome: `id`, `name`, `rowCount` (prateleiras) e `copyCount`
 
 ### `POST /shelves`, `GET`, `PUT` e `DELETE /shelves/{id}`
 
-Corpo: `name` (obrigatório e sem repetir, ignorando maiúsculas e acentos). Uma estante nova nasce com uma prateleira. Criar responde `201`. `GET` e as demais respostas trazem `rows`: cada prateleira com `id`, `position` (a partir de 1) e `copies`, no formato resumido (com `lent`, se o exemplar está emprestado, e `startsPile`, se uma nova pilha começa nele) e na ordem em que estão. Não há limite de exemplares por prateleira. Excluir responde `204` e os exemplares ficam na biblioteca, sem estante.
+Corpo: `name` (obrigatório e sem repetir, ignorando maiúsculas e acentos). Uma estante nova nasce com uma prateleira. Criar responde `201`. `GET` e as demais respostas trazem `rows`: cada prateleira com `id`, `position` (a partir de 1), `name` (nulo se não tiver nome) e `copies`, no formato resumido (com `lent`, se o exemplar está emprestado, e `startsPile`, se uma nova pilha começa nele) e na ordem em que estão. Não há limite de exemplares por prateleira. Excluir responde `204` e os exemplares ficam na biblioteca, sem estante.
 
 ### `POST /shelves/{id}/rows` e `DELETE /shelves/{id}/rows/{rowId}`
 
 Acrescentam uma prateleira no fim, `201`, ou removem uma, renumerando as outras. Os exemplares da prateleira removida ficam sem estante. A estante mantém ao menos uma prateleira (`400` ao tentar remover a última).
+
+### `PUT /shelves/{id}/rows/{rowId}`
+
+Dá nome a uma prateleira, com até 60 caracteres. Em branco, ela volta a ser chamada pelo número (`name` nulo nas respostas).
+
+```json
+{ "name": "Mangás" }
+```
+
+Responde a estante atualizada. Prateleira que não é da estante responde `404`.
 
 ### `POST /shelves/{id}/rows/{rowId}/copies` e `POST /shelves/{id}/copies/removal`
 
@@ -389,45 +415,6 @@ Os dados vêm da [BrasilAPI](https://brasilapi.com.br) (cadastro da CBL). A capa
 | `400` | o ISBN não tem 10 ou 13 dígitos |
 | `404` | o catálogo não conhece o ISBN |
 | `503` | o catálogo está indisponível |
-
-### `POST /catalog/image`
-
-Lê a foto de um livro (capa, contracapa, lombada ou código de barras) e devolve os dados para preencher o cadastro. O corpo é a própria imagem (JPG, PNG ou WebP, até 5 MB), com o `Content-Type` correspondente. Nada é salvo.
-
-```json
-{
-  "title": "O iluminado",
-  "authors": ["Stephen King"],
-  "publisher": "Suma",
-  "isbn": "9788581050485",
-  "volume": null,
-  "editions": [ { "isbn": "9788581050485", "title": "O iluminado", "authors": ["Stephen King"], "publisher": "Suma das Letras", "cover": null } ]
-}
-```
-
-A leitura é feita pelo Claude (modelo `claude-haiku-5-5`, na API da Anthropic) com **a chave do próprio usuário**, que fica só no banco local. A foto é enviada a esse serviço, e só ela. Os campos que não puderam ser lidos vêm `null`. `editions` traz o que o catálogo conhece: pelo ISBN lido, se houver, ou pelo título (mesmo formato de `/catalog/search`); fica vazio se o catálogo não responder ou não conhecer o livro.
-
-| Resposta | Quando |
-|---|---|
-| `400` | o arquivo não é uma imagem aceita ou passa de 5 MB |
-| `409` | não há chave salva, ou o serviço recusou a chave |
-| `415` | o `Content-Type` não é de uma imagem aceita |
-| `422` | não foi possível ler um livro na foto |
-| `503` | o serviço de leitura está indisponível |
-
-### `POST /catalog/reading`
-
-Procura a edição de um livro a partir do que uma pessoa leu na foto, por exemplo com o chat de uma IA, sem chave nem serviço de IA. O corpo é JSON, com tudo opcional, mas ao menos título, autor ou ISBN:
-
-```json
-{ "title": "O iluminado", "authors": ["Stephen King"], "publisher": "Suma", "isbn": "9788581050485", "volume": null }
-```
-
-A resposta é a de `POST /catalog/image`. O conteúdo é tratado como dado de fora: textos cortados, ISBN conferido pelo formato, volume só se for um número. Responde `400` sem nada para procurar ou com campos grandes demais.
-
-### `GET`, `PUT` e `DELETE /settings/ai-key`
-
-A chave do serviço de leitura de fotos. O `PUT` recebe `{"apiKey": "..."}` e o `GET` devolve só `{"configured": true}`: a chave nunca é devolvida. O `DELETE` apaga a chave e responde `204`. A chave fica em texto no banco local, e portanto também nas cópias de segurança dele; não vai no instalador nem no repositório.
 
 ## Documentos
 

@@ -129,31 +129,6 @@ public class ApiExceptionHandler {
         return new ErrorResponse(exception.getMessage(), List.of());
     }
 
-    @ExceptionHandler
-    @ResponseStatus(HttpStatus.CONFLICT)
-    public ErrorResponse handleAiKey(AiKeyMissingException exception) {
-        return new ErrorResponse(exception.getMessage(), List.of());
-    }
-
-    @ExceptionHandler
-    @ResponseStatus(HttpStatus.CONFLICT)
-    public ErrorResponse handleAiKey(AiKeyRejectedException exception) {
-        return new ErrorResponse(exception.getMessage(), List.of());
-    }
-
-    @ExceptionHandler
-    @ResponseStatus(HttpStatus.UNPROCESSABLE_CONTENT)
-    public ErrorResponse handleNothingRead(ImageNotReadException exception) {
-        return new ErrorResponse(exception.getMessage(), List.of());
-    }
-
-    @ExceptionHandler
-    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
-    public ErrorResponse handleUnavailable(ImageReadingUnavailableException exception) {
-        LOG.warn("Não foi possível ler a foto", exception);
-        return new ErrorResponse(exception.getMessage(), List.of());
-    }
-
     private ErrorResponse.InvalidField toInvalidField(FieldError error) {
         String message = error.isBindingFailure() ? INVALID_VALUE : error.getDefaultMessage();
         return new ErrorResponse.InvalidField(error.getField(), message);
