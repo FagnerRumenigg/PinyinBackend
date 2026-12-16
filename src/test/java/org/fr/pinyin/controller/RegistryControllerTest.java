@@ -92,6 +92,44 @@ class RegistryControllerTest extends IntegrationTest {
     }
 
     @Test
+    void writesAnEditionOnAllVolumesAndListsItApart() throws Exception {
+        updateSeries("Vinland", "{\"name\": \"Vinland\", \"editionName\": \"Deluxe\"}")
+                .andExpect(status().isNoContent());
+        register("Vinland", "Vinland", 1, "Panini", "Makoto Yukimura");
+
+        mockMvc.perform(get("/series/registry").param("query", "vinland"))
+                .andExpect(jsonPath("$.items", hasSize(2)))
+                .andExpect(jsonPath("$.items[0].volumes").value(1))
+                .andExpect(jsonPath("$.items[1].editionName").value("Deluxe"))
+                .andExpect(jsonPath("$.items[1].volumes").value(2));
+        mockMvc.perform(get("/copies/{id}", second)).andExpect(jsonPath("$.editionName").value("Deluxe"));
+
+        mockMvc.perform(delete("/series/registry").param("name", "vinland").param("editionName", "DELUXE"))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/series/registry").param("query", "vinland"))
+                .andExpect(jsonPath("$.items", hasSize(1)))
+                .andExpect(jsonPath("$.items[0].volumes").value(1));
+    }
+
+    @Test
+    void joinsTwoEditionsOnlyWhenConfirmed() throws Exception {
+        register("Monster", "Monster", 2, "Panini", "Naoki Urasawa");
+        updateSeries("Vinland", "{\"name\": \"Monster\", \"editionName\": \"Deluxe\"}")
+                .andExpect(status().isNoContent());
+
+        send(put("/series/registry").param("name", "Monster").param("editionName", "Deluxe"),
+                "{\"name\": \"Monster\"}")
+                .andExpect(status().isConflict());
+        send(put("/series/registry").param("name", "Monster").param("editionName", "Deluxe"),
+                "{\"name\": \"Monster\", \"merge\": true}")
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/series/registry"))
+                .andExpect(jsonPath("$.items", hasSize(1)))
+                .andExpect(jsonPath("$.items[0].volumes").value(4));
+    }
+
+    @Test
     void deletesAllVolumesOfASeries() throws Exception {
         mockMvc.perform(delete("/series/registry").param("name", "VINLAND")).andExpect(status().isNoContent());
 
@@ -157,7 +195,7 @@ class RegistryControllerTest extends IntegrationTest {
     }
 
     private int register(String title, String series, Integer volume, String publisher, String... authors) {
-        return copies.register(new CopyRequest(title, null, List.of(authors), publisher, null, series, volume,
+        return copies.register(new CopyRequest(title, null, List.of(authors), publisher, null, series, null, volume,
                 null, null, null, null, null)).id();
     }
 

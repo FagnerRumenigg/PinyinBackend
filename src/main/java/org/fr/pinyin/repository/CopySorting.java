@@ -15,7 +15,8 @@ public final class CopySorting {
         return switch (order) {
             case SHELF -> JpaSort.unsafe(
                             "coalesce(edition.searchSeries, work.searchTitle)")
-                    .andUnsafe(Sort.Direction.ASC, "edition.volume", "work.searchTitle", "copy.id");
+                    .andUnsafe(Sort.Direction.ASC,
+                            "edition.searchEditionName", "edition.volume", "work.searchTitle", "copy.id");
             case TITLE -> JpaSort.unsafe("work.searchTitle", "copy.id");
             case TITLE_DESC -> JpaSort.unsafe(Sort.Direction.DESC, "work.searchTitle", "copy.id");
             case NEWEST -> JpaSort.unsafe(Sort.Direction.DESC, "copy.id");

@@ -103,6 +103,26 @@ class SeriesControllerTest extends IntegrationTest {
     }
 
     @Test
+    void keepsTheSameSeriesInAnotherEditionApart() throws Exception {
+        registerSeries("{\"title\": \"Soul Eater\", \"volumes\": 2}");
+
+        registerSeries("""
+                {"title": "Soul Eater", "editionName": "Perfect Edition", "volumes": 3}
+                """)
+                .andExpect(jsonPath("$.registered").value(3))
+                .andExpect(jsonPath("$.skippedVolumes", empty()));
+        registerSeries("""
+                {"title": "soul eater", "editionName": "PERFECT EDITION", "volumes": 3}
+                """)
+                .andExpect(jsonPath("$.registered").value(0));
+
+        search("soul")
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].editionName").isEmpty())
+                .andExpect(jsonPath("$[1].editionName").value("Perfect Edition"));
+    }
+
+    @Test
     void namesTheSeriesAfterTheTitleWhenItIsNotGiven() throws Exception {
         registerSeries("""
                 {"title": "Sandman", "series": " ", "volumes": 1}
@@ -133,7 +153,7 @@ class SeriesControllerTest extends IntegrationTest {
     }
 
     private void register(String title, String series, String publisher, String author) {
-        service.register(new CopyRequest(title, WorkType.COMIC, List.of(author), publisher, null, series, null, null, null, null, null, null));
+        service.register(new CopyRequest(title, WorkType.COMIC, List.of(author), publisher, null, series, null, null, null, null, null, null, null));
     }
 
     private ResultActions search(String query) throws Exception {

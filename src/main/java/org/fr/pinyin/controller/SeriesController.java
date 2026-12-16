@@ -2,6 +2,7 @@ package org.fr.pinyin.controller;
 
 import jakarta.validation.Valid;
 import java.util.List;
+import org.fr.pinyin.domain.SeriesKey;
 import org.fr.pinyin.dto.RegistryPageResponse;
 import org.fr.pinyin.dto.RegistrySearchRequest;
 import org.fr.pinyin.dto.SeriesRegistrationRequest;
@@ -41,17 +42,18 @@ public class SeriesController {
         return registry.list(request);
     }
 
-    /** The series goes in a parameter, as its name may have any character. */
+    /** The series and its edition go in parameters, as their names may have any character. */
     @PutMapping(path = "/registry", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void update(@RequestParam String name, @Valid @RequestBody SeriesUpdateRequest request) {
-        registry.update(name, request);
+    public void update(@RequestParam String name, @RequestParam(required = false) String editionName,
+            @Valid @RequestBody SeriesUpdateRequest request) {
+        registry.update(new SeriesKey(name, editionName), request);
     }
 
     @DeleteMapping("/registry")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@RequestParam String name) {
-        registry.delete(name);
+    public void delete(@RequestParam String name, @RequestParam(required = false) String editionName) {
+        registry.delete(new SeriesKey(name, editionName));
     }
 
     @GetMapping

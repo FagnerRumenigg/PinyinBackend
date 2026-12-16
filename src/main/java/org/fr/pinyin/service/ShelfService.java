@@ -22,6 +22,8 @@ import org.fr.pinyin.dto.ShelfRowRequest;
 import org.fr.pinyin.dto.ShelfRequest;
 import org.fr.pinyin.dto.ShelfResponse;
 import org.fr.pinyin.dto.ShelfRowResponse;
+import org.fr.pinyin.domain.SeriesKey;
+import org.fr.pinyin.entity.EditionEntity;
 import org.fr.pinyin.entity.CopyEntity;
 import org.fr.pinyin.entity.ShelfCopyEntity;
 import org.fr.pinyin.entity.ShelfEntity;
@@ -252,11 +254,11 @@ public class ShelfService {
 
         int next = 0;
         for (ShelfRowEntity row : shelf.getRows()) {
-            String series = null;
+            SeriesKey series = null;
             for (int position = 1; position <= sizes.get(row.getId()); position++) {
                 ShelfCopyEntity placement = sorted.get(next++);
-                String previous = series;
-                series = placement.getCopy().getEdition().getSearchSeries();
+                SeriesKey previous = series;
+                series = seriesOf(placement);
                 placement.moveTo(row, position);
                 placement.setStartsPile(position > 1 && !Objects.equals(previous, series));
             }
@@ -265,9 +267,19 @@ public class ShelfService {
         return describe(shelf);
     }
 
+    /** Null outside a series, whatever the edition. */
+    private SeriesKey seriesOf(ShelfCopyEntity placement) {
+        EditionEntity edition = placement.getCopy().getEdition();
+        return edition.getSearchSeries() == null
+                ? null
+                : new SeriesKey(edition.getSearchSeries(), edition.getSearchEditionName());
+    }
+
     private static final Comparator<ShelfCopyEntity> BY_SERIES_VOLUME_AND_TITLE = Comparator
             .comparing((ShelfCopyEntity placement) -> placement.getCopy().getEdition().getSearchSeries(),
                     Comparator.nullsLast(Comparator.naturalOrder()))
+            .thenComparing(placement -> placement.getCopy().getEdition().getSearchEditionName(),
+                    Comparator.nullsFirst(Comparator.naturalOrder()))
             .thenComparing(placement -> placement.getCopy().getEdition().getVolume(),
                     Comparator.nullsFirst(Comparator.naturalOrder()))
             .thenComparing(placement -> placement.getCopy().getEdition().getWork().getSearchTitle(),

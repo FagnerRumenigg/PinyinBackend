@@ -24,6 +24,7 @@ public record CopyRequest(
         String publisher,
         @ValidIsbn String isbn,
         String series,
+        String editionName,
         @PositiveOrZero(message = "O volume não pode ser negativo.") Integer volume,
         @PastOrPresent(message = "A data de aquisição não pode estar no futuro.") LocalDate acquiredOn,
         String notes,
@@ -38,6 +39,7 @@ public record CopyRequest(
         publisher = blankToNull(publisher);
         isbn = blankToNull(isbn);
         series = blankToNull(series);
+        editionName = blankToNull(editionName);
         notes = blankToNull(notes);
         purchasePlace = blankToNull(purchasePlace);
     }

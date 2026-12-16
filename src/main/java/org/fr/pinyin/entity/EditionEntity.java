@@ -30,6 +30,10 @@ public class EditionEntity {
 
     private String searchSeries;
 
+    private String editionName;
+
+    private String searchEditionName;
+
     private Integer volume;
 
     private String coverPath;
@@ -116,5 +120,21 @@ public class EditionEntity {
 
     public void setSearchSeries(String searchSeries) {
         this.searchSeries = searchSeries;
+    }
+
+    public String getEditionName() {
+        return editionName;
+    }
+
+    public void setEditionName(String editionName) {
+        this.editionName = editionName;
+    }
+
+    public String getSearchEditionName() {
+        return searchEditionName;
+    }
+
+    public void setSearchEditionName(String searchEditionName) {
+        this.searchEditionName = searchEditionName;
     }
 }
