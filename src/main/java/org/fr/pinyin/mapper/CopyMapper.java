@@ -22,8 +22,7 @@ public class CopyMapper {
         entity.setEdition(editionMapper.toEntity(copy.getEdition()));
         entity.setAcquiredOn(copy.getAcquiredOn());
         entity.setNotes(copy.getNotes());
-        entity.setCondition(copy.getCondition());
-        entity.setLocation(copy.getLocation());
+        entity.setPurchasePlace(copy.getPurchasePlace());
         entity.setPriceCents(toCents(copy.getPrice()));
         entity.setCreatedAt(copy.getCreatedAt());
         return entity;
@@ -33,8 +32,7 @@ public class CopyMapper {
         Copy copy = new Copy(entity.getId(), editionMapper.toDomain(entity.getEdition()), entity.getCreatedAt());
         copy.recordAcquisition(entity.getAcquiredOn());
         copy.annotate(entity.getNotes());
-        copy.assess(entity.getCondition());
-        copy.keepAt(entity.getLocation());
+        copy.boughtAt(entity.getPurchasePlace());
         copy.recordPrice(toPrice(entity.getPriceCents()));
         return copy;
     }

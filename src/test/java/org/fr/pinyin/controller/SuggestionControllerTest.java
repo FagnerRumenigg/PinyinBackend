@@ -34,16 +34,15 @@ class SuggestionControllerTest extends IntegrationTest {
 
     @BeforeEach
     void registerCopies() {
-        register("devir", "Português", "Brochura", "Joe Hill", "Gabriel Rodríguez");
-        register("Panini", "Inglês", null, "Ram V");
-        register("Devir", "português", "Capa dura", "Joe Hill");
+        register("devir", "Banca do João", "Joe Hill", "Gabriel Rodríguez");
+        register("Panini", "Feira do Livro", "Ram V");
+        register("Devir", "banca do joão", "Joe Hill");
     }
 
     @Test
     void listsEachValueOnceAsLastWrittenTheMostRecentFirst() throws Exception {
         search("PUBLISHER", "").andExpect(jsonPath("$", contains("Devir", "Panini")));
-        search("LANGUAGE", "").andExpect(jsonPath("$", contains("português", "Inglês")));
-        search("FORMAT", "").andExpect(jsonPath("$", contains("Capa dura", "Brochura")));
+        search("PURCHASE_PLACE", "").andExpect(jsonPath("$", contains("banca do joão", "Feira do Livro")));
     }
 
     @Test
@@ -56,7 +55,7 @@ class SuggestionControllerTest extends IntegrationTest {
     @Test
     void findsPartOfAValueIgnoringCaseAndAccents() throws Exception {
         search("AUTHOR", "RODRIG").andExpect(jsonPath("$", contains("Gabriel Rodríguez")));
-        search("LANGUAGE", "ingles").andExpect(jsonPath("$", contains("Inglês")));
+        search("PURCHASE_PLACE", "JOAO").andExpect(jsonPath("$", contains("banca do joão")));
     }
 
     @Test
@@ -67,7 +66,7 @@ class SuggestionControllerTest extends IntegrationTest {
 
     @Test
     void returnsAtMostTwentyValues() throws Exception {
-        IntStream.range(0, 25).forEach(number -> register("Editora " + number, null, null, "Alguém"));
+        IntStream.range(0, 25).forEach(number -> register("Editora " + number, null, "Alguém"));
 
         search("PUBLISHER", "").andExpect(jsonPath("$", hasSize(20)));
     }
@@ -88,9 +87,9 @@ class SuggestionControllerTest extends IntegrationTest {
                 .andExpect(status().isUnauthorized());
     }
 
-    private void register(String publisher, String language, String format, String... authors) {
+    private void register(String publisher, String purchasePlace, String... authors) {
         service.register(new CopyRequest("Título", WorkType.COMIC, List.of(authors), publisher,
-                language, format, null, null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, purchasePlace, null));
     }
 
     private ResultActions search(String field, String query) throws Exception {

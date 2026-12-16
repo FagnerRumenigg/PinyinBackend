@@ -14,8 +14,7 @@ public class Copy {
     private final Instant createdAt;
     private LocalDate acquiredOn;
     private String notes;
-    private CopyCondition condition;
-    private String location;
+    private String purchasePlace;
     private BigDecimal price;
 
     public Copy(Edition edition, Instant createdAt) {
@@ -36,13 +35,8 @@ public class Copy {
         this.notes = notes;
     }
 
-    public void assess(CopyCondition condition) {
-        this.condition = condition;
-    }
-
-    /** Where the copy is, when the shelves do not tell. */
-    public void keepAt(String location) {
-        this.location = location;
+    public void boughtAt(String purchasePlace) {
+        this.purchasePlace = purchasePlace;
     }
 
     /** What was paid for the copy. */
@@ -53,12 +47,8 @@ public class Copy {
         this.price = price;
     }
 
-    public CopyCondition getCondition() {
-        return condition;
-    }
-
-    public String getLocation() {
-        return location;
+    public String getPurchasePlace() {
+        return purchasePlace;
     }
 
     public BigDecimal getPrice() {

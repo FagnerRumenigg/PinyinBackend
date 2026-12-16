@@ -160,8 +160,8 @@ class CoverToneControllerTest extends IntegrationTest {
     }
 
     private org.fr.pinyin.dto.CopyResponse register() {
-        return copies.register(new CopyRequest("Duna", WorkType.BOOK, List.of(), null, null, null, null, null,
-                null, null, null, null, null, null, null));
+        return copies.register(new CopyRequest("Duna", WorkType.BOOK, List.of(), null, null, null,
+                null, null, null, null, null, null));
     }
 
     /** As the accessibility guidelines measure it, from 1 (the same color) to 21. */

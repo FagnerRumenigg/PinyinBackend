@@ -56,23 +56,19 @@ Cadastra um exemplar. Só `title` é obrigatório.
   "type": "MANGA",
   "authors": ["Junji Ito"],
   "publisher": "Devir",
-  "language": "Português",
-  "format": "Capa dura",
   "isbn": "978-85-95084-74-2",
   "series": "Uzumaki",
   "volume": 0,
   "acquiredOn": "2026-11-20",
   "notes": "Presente",
   "collectionIds": [1],
-  "condition": "VERY_GOOD",
-  "location": "Caixa no armário",
+  "purchasePlace": "Feira de quadrinhos",
   "price": 39.90
 }
 ```
 
 - `type`: `BOOK`, `COMIC` ou `MANGA`.
-- `condition`: `NEW`, `VERY_GOOD`, `GOOD`, `FAIR` ou `DAMAGED`.
-- `location`: texto livre, para onde o exemplar está quando a estante não diz.
+- `acquiredOn`, `purchasePlace` e `price`: quando, onde e por quanto o exemplar foi comprado.
 - `price`: o que foi pago, sem negativo e com até duas casas.
 - `volume`: ausente = não informado, `0` = único, `1` em diante = numerado.
 - `collectionIds`: coleções em que o exemplar fica. Ausente, não altera as coleções; `[]` retira de todas.
@@ -174,7 +170,7 @@ As imagens ficam na pasta `covers`, ao lado do arquivo do banco. A cópia de seg
 
 ### `POST /series/copies`
 
-Cadastra de uma vez os volumes de uma série, numerados de 1 a `volumes` (no máximo 200), todos com os mesmos dados e o mesmo tom de capa. `title` e `volumes` são obrigatórios; sem `series`, o título dá nome à série. Aceita ainda `series`, `type`, `authors`, `publisher`, `language`, `format` e `collectionIds`, como em `POST /copies`. O que é de cada exemplar, como estado e preço, se informa depois.
+Cadastra de uma vez os volumes de uma série, numerados de 1 a `volumes` (no máximo 200), todos com os mesmos dados e o mesmo tom de capa. `title` e `volumes` são obrigatórios; sem `series`, o título dá nome à série. Aceita ainda `series`, `type`, `authors`, `publisher` e `collectionIds`, como em `POST /copies`. O que é de cada exemplar, como o ISBN e os dados da compra, se informa depois.
 
 ```json
 { "title": "Vinland Saga", "volumes": 27, "type": "MANGA", "authors": ["Makoto Yukimura"], "publisher": "Panini" }
@@ -200,9 +196,7 @@ Cada série traz os dados do último exemplar cadastrado nela, para preencher o 
     "name": "Locke & Key",
     "authors": ["Joe Hill", "Gabriel Rodríguez"],
     "type": "COMIC",
-    "publisher": "Panini",
-    "language": "Português",
-    "format": "Capa dura"
+    "publisher": "Panini"
   }
 ]
 ```
@@ -211,7 +205,7 @@ Sem séries correspondentes, responde `200` com uma lista vazia.
 
 ### `GET /suggestions`
 
-Lista os valores já salvos em um campo, para escolher em vez de digitar de novo (no máximo 20). `field` é obrigatório: `PUBLISHER`, `LANGUAGE`, `FORMAT`, `AUTHOR` ou `LOCATION`. O parâmetro opcional `query` filtra por parte do valor, ignorando maiúsculas e acentos.
+Lista os valores já salvos em um campo, para escolher em vez de digitar de novo (no máximo 20). `field` é obrigatório: `PUBLISHER`, `AUTHOR` ou `PURCHASE_PLACE`. O parâmetro opcional `query` filtra por parte do valor, ignorando maiúsculas e acentos.
 
 ```json
 ["Panini", "Devir"]

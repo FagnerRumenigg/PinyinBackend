@@ -24,10 +24,6 @@ public class EditionEntity {
 
     private String publisher;
 
-    private String language;
-
-    private String format;
-
     private String isbn;
 
     private String series;
@@ -64,22 +60,6 @@ public class EditionEntity {
 
     public void setPublisher(String publisher) {
         this.publisher = publisher;
-    }
-
-    public String getLanguage() {
-        return language;
-    }
-
-    public void setLanguage(String language) {
-        this.language = language;
-    }
-
-    public String getFormat() {
-        return format;
-    }
-
-    public void setFormat(String format) {
-        this.format = format;
     }
 
     public String getIsbn() {

@@ -43,7 +43,7 @@ class CopyControllerTest extends IntegrationTest {
     void registersAllInformation() throws Exception {
         register("""
                 {"title": "Uzumaki", "type": "MANGA", "authors": ["Junji Ito"], "publisher": "Devir",
-                 "language": "Português", "format": "Capa dura", "isbn": "978-85-95084-74-2",
+                 "isbn": "978-85-95084-74-2",
                  "series": "Uzumaki", "volume": 0, "acquiredOn": "2026-11-20", "notes": "Presente"}
                 """)
                 .andExpect(status().isCreated())
@@ -55,21 +55,19 @@ class CopyControllerTest extends IntegrationTest {
     }
 
     @Test
-    void keepsTheStateThePlaceAndThePriceOfTheCopy() throws Exception {
+    void keepsWhereAndForHowMuchTheCopyWasBought() throws Exception {
         String created = register("""
-                {"title": "Akira", "condition": "VERY_GOOD", "location": " Caixa no armário ", "price": 39.9}
+                {"title": "Akira", "purchasePlace": " Feira de quadrinhos ", "price": 39.9}
                 """)
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getHeader("Location");
 
         mockMvc.perform(get(created))
-                .andExpect(jsonPath("$.condition").value("VERY_GOOD"))
-                .andExpect(jsonPath("$.location").value("Caixa no armário"))
+                .andExpect(jsonPath("$.purchasePlace").value("Feira de quadrinhos"))
                 .andExpect(jsonPath("$.price").value(39.9));
 
         mockMvc.perform(put(created).contentType(MediaType.APPLICATION_JSON).content("{\"title\": \"Akira\"}"))
-                .andExpect(jsonPath("$.condition").isEmpty())
-                .andExpect(jsonPath("$.location").isEmpty())
+                .andExpect(jsonPath("$.purchasePlace").isEmpty())
                 .andExpect(jsonPath("$.price").isEmpty());
     }
 

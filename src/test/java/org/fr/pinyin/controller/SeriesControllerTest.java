@@ -55,8 +55,6 @@ class SeriesControllerTest extends IntegrationTest {
     void describesASeriesByTheLastCopyRegistered() throws Exception {
         search("lock")
                 .andExpect(jsonPath("$[0].publisher").value("Panini"))
-                .andExpect(jsonPath("$[0].language").value("Português"))
-                .andExpect(jsonPath("$[0].format").value("Capa dura"))
                 .andExpect(jsonPath("$[0].type").value("COMIC"))
                 .andExpect(jsonPath("$[0].authors", contains("Joe Hill")));
     }
@@ -135,8 +133,7 @@ class SeriesControllerTest extends IntegrationTest {
     }
 
     private void register(String title, String series, String publisher, String author) {
-        service.register(new CopyRequest(title, WorkType.COMIC, List.of(author), publisher,
-                "Português", "Capa dura", null, series, null, null, null, null, null, null, null));
+        service.register(new CopyRequest(title, WorkType.COMIC, List.of(author), publisher, null, series, null, null, null, null, null, null));
     }
 
     private ResultActions search(String query) throws Exception {

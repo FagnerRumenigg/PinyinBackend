@@ -19,25 +19,11 @@ public interface SuggestionRepository extends Repository<CopyEntity, Integer> {
     List<String> findPublishers();
 
     @Query("""
-            select copy.edition.language from CopyEntity copy
-            where copy.edition.language is not null
+            select copy.purchasePlace from CopyEntity copy
+            where copy.purchasePlace is not null
             order by copy.id desc
             """)
-    List<String> findLanguages();
-
-    @Query("""
-            select copy.edition.format from CopyEntity copy
-            where copy.edition.format is not null
-            order by copy.id desc
-            """)
-    List<String> findFormats();
-
-    @Query("""
-            select copy.location from CopyEntity copy
-            where copy.location is not null
-            order by copy.id desc
-            """)
-    List<String> findLocations();
+    List<String> findPurchasePlaces();
 
     @Query("""
             select author from CopyEntity copy

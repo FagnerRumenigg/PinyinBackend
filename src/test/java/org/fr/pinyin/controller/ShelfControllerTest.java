@@ -343,13 +343,13 @@ class ShelfControllerTest extends IntegrationTest {
     }
 
     private Integer register(String title) {
-        return copies.register(new CopyRequest(title, null, List.of("Autor"), null, null, null, null, null,
-                null, null, null, null, null, null, null)).id();
+        return copies.register(new CopyRequest(title, null, List.of("Autor"), null, null, null,
+                null, null, null, null, null, null)).id();
     }
 
     private Integer register(String title, String series, int volume) {
-        return copies.register(new CopyRequest(title, null, List.of("Autor"), null, null, null, null, series,
-                volume, null, null, null, null, null, null)).id();
+        return copies.register(new CopyRequest(title, null, List.of("Autor"), null, null, series,
+                volume, null, null, null, null, null)).id();
     }
 
     private String layout(Object... rowsAndCopies) {

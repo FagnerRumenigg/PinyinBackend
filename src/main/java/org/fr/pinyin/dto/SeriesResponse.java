@@ -8,7 +8,5 @@ public record SeriesResponse(
         String name,
         List<String> authors,
         WorkType type,
-        String publisher,
-        String language,
-        String format) {
+        String publisher) {
 }

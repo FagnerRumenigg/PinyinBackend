@@ -38,10 +38,8 @@ public class SuggestionService {
     private List<String> savedValues(SuggestionField field) {
         return switch (field) {
             case PUBLISHER -> repository.findPublishers();
-            case LANGUAGE -> repository.findLanguages();
-            case FORMAT -> repository.findFormats();
             case AUTHOR -> repository.findAuthors();
-            case LOCATION -> repository.findLocations();
+            case PURCHASE_PLACE -> repository.findPurchasePlaces();
         };
     }
 }
