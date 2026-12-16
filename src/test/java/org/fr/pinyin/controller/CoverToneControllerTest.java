@@ -3,6 +3,7 @@ package org.fr.pinyin.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -14,6 +15,7 @@ import org.fr.pinyin.IntegrationTest;
 import org.fr.pinyin.domain.CoverPalette;
 import org.fr.pinyin.domain.WorkType;
 import org.fr.pinyin.dto.CopyRequest;
+import org.fr.pinyin.repository.CustomToneRepository;
 import org.fr.pinyin.service.CopyService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +38,9 @@ class CoverToneControllerTest extends IntegrationTest {
 
     @Autowired
     private CopyService copies;
+
+    @Autowired
+    private CustomToneRepository customTones;
 
     @Test
     void offersThePaletteWithTheOriginalTonesInUse() throws Exception {
@@ -77,6 +82,60 @@ class CoverToneControllerTest extends IntegrationTest {
     }
 
     @Test
+    void savesATonePickedByTheUserOnlyOnceAndInCapitals() throws Exception {
+        save("#a1b2c3").andExpect(status().isOk()).andExpect(jsonPath("$.color").value("#A1B2C3"));
+        save("#A1B2C3").andExpect(status().isOk());
+
+        mockMvc.perform(get("/cover-tones/saved"))
+                .andExpect(jsonPath("$.items", hasSize(1)))
+                .andExpect(jsonPath("$.totalElements").value(1));
+    }
+
+    @Test
+    void pagesTheSavedTonesInTheOrderTheyWereSaved() throws Exception {
+        save("#101010");
+        save("#202020");
+        save("#303030");
+
+        mockMvc.perform(get("/cover-tones/saved").param("page", "1").param("size", "2"))
+                .andExpect(jsonPath("$.items[*].color", contains("#303030")))
+                .andExpect(jsonPath("$.totalPages").value(2));
+    }
+
+    @Test
+    void refusesToSaveWhatIsNotAColorOrIsAlreadyInThePalette() throws Exception {
+        save("azul").andExpect(status().isBadRequest());
+        save("#FFF").andExpect(status().isBadRequest());
+        save(CoverPalette.AVAILABLE.get(0)).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void drawsNewBooksWithASavedToneOnceItIsChosen() throws Exception {
+        save("#FFEEDD");
+        mockMvc.perform(get("/cover-tones"))
+                .andExpect(jsonPath("$.selected", hasSize(CoverPalette.ORIGINAL.size())));
+
+        choose("\"#FFEEDD\"").andExpect(jsonPath("$.selected", contains("#FFEEDD")));
+
+        assertThat(register().fallbackCoverColor()).isEqualTo("#FFEEDD");
+    }
+
+    @Test
+    void forgetsADeletedToneAndKeepsTheColorOfTheBooks() throws Exception {
+        save("#FFEEDD");
+        choose("\"#FFEEDD\"");
+        Integer bookId = register().id();
+        Integer toneId = customTones.findByColor("#FFEEDD").orElseThrow().getId();
+
+        mockMvc.perform(delete("/cover-tones/saved/{id}", toneId)).andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/cover-tones"))
+                .andExpect(jsonPath("$.selected", hasSize(CoverPalette.ORIGINAL.size())));
+        assertThat(copies.findById(bookId).fallbackCoverColor()).isEqualTo("#FFEEDD");
+        mockMvc.perform(delete("/cover-tones/saved/{id}", toneId)).andExpect(status().isNotFound());
+    }
+
+    @Test
     void offersOnlyTonesOnWhichTheTextCanBeRead() {
         assertThat(CoverPalette.AVAILABLE).containsAll(CoverPalette.ORIGINAL).allSatisfy(tone ->
                 assertThat(contrast(TEXT_COLOR, tone)).isGreaterThan(4.5));
@@ -92,6 +151,12 @@ class CoverToneControllerTest extends IntegrationTest {
         return mockMvc.perform(put("/cover-tones")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"selected\":[" + tones + "]}"));
+    }
+
+    private ResultActions save(String color) throws Exception {
+        return mockMvc.perform(post("/cover-tones/saved")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"color\":\"" + color + "\"}"));
     }
 
     private org.fr.pinyin.dto.CopyResponse register() {

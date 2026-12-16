@@ -354,7 +354,11 @@ Organiza a estante sozinha, sem corpo: por série, volume e depois título (quem
 
 ### `GET` e `PUT /cover-tones`
 
-As cores das capas sem imagem. O `GET` devolve a paleta inteira (`available`) e os tons em uso (`selected`); enquanto nada for escolhido, são os seis originais. O `PUT` recebe `{"selected": ["#1F4260"]}`, com ao menos um tom da paleta; só os livros cadastrados depois sorteiam entre eles.
+As cores das capas sem imagem. O `GET` devolve a paleta inteira (`available`) e os tons em uso (`selected`); enquanto nada for escolhido, são os seis originais. O `PUT` recebe `{"selected": ["#1F4260"]}`, com ao menos um tom da paleta ou salvo pela pessoa; só os livros cadastrados depois sorteiam entre eles.
+
+### `GET`, `POST` e `DELETE /cover-tones/saved`
+
+Os tons que a pessoa fez e guardou. O `GET` lista em páginas (`page` começa em zero; `size` vai de 1 a 100, padrão 24), na ordem em que foram salvos. O `POST` recebe `{"color": "#FFD9B3"}` e responde `200` com `{"id": 1, "color": "#FFD9B3"}`; salvar de novo devolve o mesmo, e um tom da paleta responde `400`. O `DELETE /cover-tones/saved/{id}` responde `204`, desmarca o tom e não muda a cor dos livros já pintados.
 
 ### `POST /cover-tones/application`
 
