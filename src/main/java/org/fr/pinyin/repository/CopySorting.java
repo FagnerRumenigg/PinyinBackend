@@ -19,6 +19,8 @@ public final class CopySorting {
             case TITLE -> JpaSort.unsafe("work.searchTitle", "copy.id");
             case TITLE_DESC -> JpaSort.unsafe(Sort.Direction.DESC, "work.searchTitle", "copy.id");
             case NEWEST -> JpaSort.unsafe(Sort.Direction.DESC, "copy.id");
+            // Written in the query itself, see CopyRepository#searchInManualOrder
+            case MANUAL -> Sort.unsorted();
         };
     }
 }

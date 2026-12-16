@@ -41,6 +41,39 @@ public interface CopyRepository extends JpaRepository<CopyEntity, Integer> {
             and
             """ + IN_COLLECTION;
 
+    /**
+     * The order of the user, under the aliases "placed", "edition", "work" and "copy". What was never
+     * placed comes at the end, as it would stand on a shelf.
+     */
+    String MANUAL_ORDER = """
+
+            order by case when placed.position is null then 1 else 0 end, placed.position,
+                coalesce(edition.searchSeries, work.searchTitle), edition.volume, work.searchTitle, copy.id
+            """;
+
+    /** The copies of one collection in the order of the user; the page brings no order of its own. */
+    @Query(value = """
+            select copy from CopyEntity copy
+            join fetch copy.edition edition
+            join fetch edition.work work
+            join CollectionPlacementEntity placed
+                on placed.copyId = copy.id and placed.collectionId = :collectionId
+            where
+            """ + MATCHES + MANUAL_ORDER,
+            countQuery = """
+            select count(copy) from CopyEntity copy
+            where
+            """ + MATCHES)
+    Page<CopyEntity> searchInManualOrder(
+            @Param("titlePattern") String titlePattern,
+            @Param("isbn") String isbn,
+            @Param("authorWorkIds") List<Integer> authorWorkIds,
+            @Param("collectionId") Integer collectionId,
+            @Param("excludedCollectionId") Integer excludedCollectionId,
+            @Param("lent") Boolean lent,
+            @Param("unplaced") boolean unplaced,
+            Pageable pageable);
+
     /** The order comes with the page, see {@link CopySorting}. */
     @Query(value = """
             select copy from CopyEntity copy

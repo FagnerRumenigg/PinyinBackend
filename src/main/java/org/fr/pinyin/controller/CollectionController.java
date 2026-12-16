@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import org.fr.pinyin.dto.CollectionCopiesRequest;
 import org.fr.pinyin.dto.CollectionPageResponse;
+import org.fr.pinyin.dto.CollectionPositionRequest;
 import org.fr.pinyin.dto.CollectionRequest;
 import org.fr.pinyin.dto.CollectionResponse;
 import org.fr.pinyin.dto.CollectionSearchRequest;
@@ -56,6 +57,13 @@ public class CollectionController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Integer id) {
         service.delete(id);
+    }
+
+    @PutMapping(path = "/{id}/copies/{copyId}/position", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void move(@PathVariable Integer id, @PathVariable Integer copyId,
+            @Valid @RequestBody CollectionPositionRequest request) {
+        service.move(id, copyId, request.position());
     }
 
     @PostMapping(path = "/{id}/copies", consumes = MediaType.APPLICATION_JSON_VALUE)

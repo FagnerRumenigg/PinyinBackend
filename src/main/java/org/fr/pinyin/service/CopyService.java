@@ -4,6 +4,8 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.fr.pinyin.exception.InvalidFieldException;
+import org.fr.pinyin.domain.CopyOrder;
 import org.fr.pinyin.domain.Copy;
 import org.fr.pinyin.dto.CollectionNameResponse;
 import org.fr.pinyin.dto.CopyPageResponse;
@@ -101,19 +103,26 @@ public class CopyService {
     @Transactional(readOnly = true)
     public CopyPageResponse search(CopySearchRequest request) {
         TextMatch text = textSearch.match(request.query(), request.searchAuthors());
-        Page<CopyEntity> page = repository.search(
-                text.titlePattern(),
-                text.isbn(),
-                text.authorWorkIds(),
-                request.collectionId(),
-                request.excludedCollectionId(),
-                request.lent(),
-                request.unplaced(),
-                PageRequest.of(request.page(), request.size(), CopySorting.of(request.sort())));
+        Page<CopyEntity> page = find(request, text);
 
         return new CopyPageResponse(
                 list(page.getContent()), request.page(), request.size(), page.getTotalElements(),
                 page.getTotalPages());
+    }
+
+    private Page<CopyEntity> find(CopySearchRequest request, TextMatch text) {
+        PageRequest page = PageRequest.of(request.page(), request.size(), CopySorting.of(request.sort()));
+        if (request.sort() != CopyOrder.MANUAL) {
+            return repository.search(
+                    text.titlePattern(), text.isbn(), text.authorWorkIds(), request.collectionId(),
+                    request.excludedCollectionId(), request.lent(), request.unplaced(), page);
+        }
+        if (request.collectionId() == null) {
+            throw new InvalidFieldException("sort", "A ordem manual só existe dentro de uma coleção.");
+        }
+        return repository.searchInManualOrder(
+                text.titlePattern(), text.isbn(), text.authorWorkIds(), request.collectionId(),
+                request.excludedCollectionId(), request.lent(), request.unplaced(), page);
     }
 
     private List<ListedCopyResponse> list(List<CopyEntity> copies) {
