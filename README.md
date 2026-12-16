@@ -153,6 +153,18 @@ Substitui os dados do exemplar. Usa o mesmo corpo e as mesmas validações do ca
 
 Os dois respondem `404` quando o exemplar não existe.
 
+### `POST /copies/deletion`
+
+Exclui exemplares de vez, sem passar pelo histórico. Para venda, doação ou perda, use `/copies/{id}/removal`.
+
+```json
+{ "copyIds": [12, 13, 14] }
+```
+
+Vão junto a capa, o lugar na estante e o histórico de empréstimos e saídas de cada um. Um desejo que tinha virado um desses exemplares volta a ficar pendente.
+
+Responde `204`; `400` sem nenhum exemplar, ou `404` se algum não existe, e nesse caso nada é excluído.
+
 ### `PUT`, `GET` e `DELETE /copies/{id}/cover`
 
 A capa de um exemplar. No `PUT`, o corpo é a própria imagem (JPG, PNG ou WebP, até 5 MB), com o `Content-Type` correspondente; ela substitui a anterior. `PUT` e `DELETE` respondem `204`; o `GET` devolve a imagem.

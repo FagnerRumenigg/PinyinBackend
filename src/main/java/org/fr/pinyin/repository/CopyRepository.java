@@ -117,6 +117,8 @@ public interface CopyRepository extends JpaRepository<CopyEntity, Integer> {
             @Param("lent") Boolean lent,
             @Param("unplaced") boolean unplaced);
 
+    boolean existsByEditionId(Integer editionId);
+
     @Query("select new org.fr.pinyin.repository.AuthorCredit(work.id, author) from WorkEntity work join work.authors author")
     List<AuthorCredit> findAuthorCredits();
 

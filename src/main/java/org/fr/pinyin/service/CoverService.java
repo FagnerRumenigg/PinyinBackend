@@ -12,8 +12,6 @@ import org.fr.pinyin.repository.CopyRepository;
 import org.fr.pinyin.repository.CoverFiles;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /** The pictures of the covers of the copies. */
 @Service
@@ -60,18 +58,8 @@ public class CoverService {
         copy.getEdition().useCover(name, color);
         copies.save(mapper.toEntity(copy));
         if (previous != null) {
-            deleteAfterCommit(previous);
+            files.deleteAfterCommit(previous);
         }
-    }
-
-    /** The old picture goes only when the database no longer points to it. */
-    private void deleteAfterCommit(String name) {
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCommit() {
-                files.delete(name);
-            }
-        });
     }
 
     private CoverImage toCover(byte[] content) {
