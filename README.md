@@ -215,6 +215,36 @@ Cada série traz os dados do último exemplar cadastrado nela, para preencher o 
 
 Sem séries correspondentes, responde `200` com uma lista vazia.
 
+### Cadastros: `/series/registry`, `/authors` e `/people`
+
+Séries, autores e pessoas não têm cadastro próprio: são os nomes escritos nos exemplares e nos empréstimos, o mesmo nome ignorando maiúsculas e acentos.
+
+Os três `GET` vêm em páginas, por ordem de nome: `query` (parte do nome), `page` (começa em 0) e `size` (padrão 24, máximo 100), no formato `{ "items": [], "page": 0, "size": 24, "totalElements": 0, "totalPages": 0 }`.
+
+| Caminho | Cada item |
+|---|---|
+| `/series/registry` | `name`, `authors`, `type`, `publisher` (do último volume cadastrado) e `volumes` |
+| `/authors` | `name` e `books` |
+| `/people` | `name`, `loans` e `openLoans` |
+
+`PUT` e `DELETE` recebem o nome atual no parâmetro `name` e respondem `204`.
+
+```
+PUT /series/registry?name=Vinland
+{ "name": "Vinland Saga", "authors": ["Makoto Yukimura"], "type": "MANGA", "publisher": "Panini", "merge": false }
+
+PUT /authors?name=Yukimura      { "name": "Makoto Yukimura", "merge": false }
+PUT /people?name=Ana            { "name": "Ana Lima", "merge": false }
+```
+
+- Na série, só o que difere do último volume é gravado, em todos os volumes; o resto continua como está em cada um. Volume com o título igual ao nome da série acompanha o nome novo.
+- Trocar um nome por outro que já existe responde `409`; com `"merge": true`, junta os dois.
+- `DELETE /series/registry` exclui de vez todos os volumes, como em `POST /copies/deletion`.
+- `DELETE /authors` tira o nome dos livros, que ficam.
+- `DELETE /people` apaga o histórico de empréstimos da pessoa; com um empréstimo em aberto, responde `409`.
+
+Nome que não existe responde `404`.
+
 ### `GET /suggestions`
 
 Lista os valores já salvos em um campo, para escolher em vez de digitar de novo (no máximo 20). `field` é obrigatório: `PUBLISHER`, `AUTHOR` ou `PURCHASE_PLACE`. O parâmetro opcional `query` filtra por parte do valor, ignorando maiúsculas e acentos.

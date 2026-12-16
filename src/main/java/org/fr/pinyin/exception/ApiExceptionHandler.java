@@ -123,6 +123,18 @@ public class ApiExceptionHandler {
     }
 
     @ExceptionHandler
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleNotFound(NameNotFoundException exception) {
+        return new ErrorResponse(exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleWrongState(RegistryConflictException exception) {
+        return new ErrorResponse(exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler
     @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
     public ErrorResponse handleUnavailable(CatalogUnavailableException exception) {
         LOG.warn("Não foi possível consultar o catálogo", exception);

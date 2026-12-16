@@ -119,7 +119,30 @@ public interface CopyRepository extends JpaRepository<CopyEntity, Integer> {
 
     boolean existsByEditionId(Integer editionId);
 
-    @Query("select new org.fr.pinyin.repository.AuthorCredit(work.id, author) from WorkEntity work join work.authors author")
+    /** Every volume of every series, in the order they were registered. */
+    @Query("""
+            select copy from CopyEntity copy
+            join fetch copy.edition edition
+            join fetch edition.work
+            where edition.searchSeries is not null
+            order by copy.id
+            """)
+    List<CopyEntity> findAllInSeries();
+
+    @Query("""
+            select copy from CopyEntity copy
+            join fetch copy.edition edition
+            join fetch edition.work
+            where edition.searchSeries = :series
+            order by copy.id
+            """)
+    List<CopyEntity> findBySeries(@Param("series") String searchSeries);
+
+    @Query("""
+            select new org.fr.pinyin.repository.AuthorCredit(work.id, author)
+            from WorkEntity work join work.authors author
+            order by work.id
+            """)
     List<AuthorCredit> findAuthorCredits();
 
     /** The volumes of a series that are in the collection, up to the last one asked for. */

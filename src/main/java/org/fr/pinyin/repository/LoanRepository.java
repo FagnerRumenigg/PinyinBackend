@@ -22,6 +22,9 @@ public interface LoanRepository extends JpaRepository<LoanEntity, Integer> {
 
     boolean existsByCopyIdAndClosedOnIsNull(Integer copyId);
 
+    @Query("select loan from LoanEntity loan where loan.searchRecipient = :name order by loan.id")
+    List<LoanEntity> findBySearchRecipient(@Param("name") String searchRecipient);
+
     /** The closest expected dates come first, and the loans without one come last. */
     @Query(value = """
             select loan from LoanEntity loan
