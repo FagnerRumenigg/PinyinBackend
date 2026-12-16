@@ -397,6 +397,16 @@ A leitura é feita pelo Claude (modelo `claude-haiku-5-5`, na API da Anthropic) 
 | `422` | não foi possível ler um livro na foto |
 | `503` | o serviço de leitura está indisponível |
 
+### `POST /catalog/reading`
+
+Procura a edição de um livro a partir do que uma pessoa leu na foto, por exemplo com o chat de uma IA, sem chave nem serviço de IA. O corpo é JSON, com tudo opcional, mas ao menos título, autor ou ISBN:
+
+```json
+{ "title": "O iluminado", "authors": ["Stephen King"], "publisher": "Suma", "isbn": "9788581050485", "volume": null }
+```
+
+A resposta é a de `POST /catalog/image`. O conteúdo é tratado como dado de fora: textos cortados, ISBN conferido pelo formato, volume só se for um número. Responde `400` sem nada para procurar ou com campos grandes demais.
+
 ### `GET`, `PUT` e `DELETE /settings/ai-key`
 
 A chave do serviço de leitura de fotos. O `PUT` recebe `{"apiKey": "..."}` e o `GET` devolve só `{"configured": true}`: a chave nunca é devolvida. O `DELETE` apaga a chave e responde `204`. A chave fica em texto no banco local, e portanto também nas cópias de segurança dele; não vai no instalador nem no repositório.

@@ -96,6 +96,7 @@ Cada fonte fica atrás de uma interface. Sem o catálogo, o cadastro manual cont
 - **Sem o SDK oficial:** a chamada vai direto à API de mensagens, pelo `RestClient` que o projeto já usa. O SDK em Java acrescenta cerca de 49 MB ao jar (52,7 → 109 MiB), o que desfaria o ganho do instalador menor.
 - **Saída estruturada:** a resposta segue um esquema JSON e, mesmo assim, é tratada como dado de fora: textos cortados, ISBN conferido pelo formato e volume só se for um número.
 - **Privacidade:** só a foto vai à Anthropic; nada é registrado em log além do código do erro.
+- **Pelo chat do usuário:** `POST /catalog/reading` aceita o que a pessoa leu com a IA de chat que já usa (a interface mostra um prompt pronto e recebe o JSON colado). Não há chave nem custo extra; a resposta passa pelas mesmas conferências.
 - **Sem a IA:** o cadastro manual e a busca por catálogo continuam como antes.
 
 ## Ordem de validação
