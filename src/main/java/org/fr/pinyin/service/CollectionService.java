@@ -1,5 +1,6 @@
 package org.fr.pinyin.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import org.fr.pinyin.domain.CopyCollection;
 import org.fr.pinyin.domain.SearchText;
@@ -9,6 +10,7 @@ import org.fr.pinyin.dto.CollectionRequest;
 import org.fr.pinyin.dto.CollectionResponse;
 import org.fr.pinyin.dto.CollectionSearchRequest;
 import org.fr.pinyin.dto.CopySummaryResponse;
+import org.fr.pinyin.entity.CollectionPlacementEntity;
 import org.fr.pinyin.entity.CopyCollectionEntity;
 import org.fr.pinyin.entity.CopyEntity;
 import org.fr.pinyin.exception.CollectionNotFoundException;
@@ -19,6 +21,7 @@ import org.fr.pinyin.mapper.CollectionDtoMapper;
 import org.fr.pinyin.mapper.CollectionMapper;
 import org.fr.pinyin.mapper.CopyDtoMapper;
 import org.fr.pinyin.mapper.CopyMapper;
+import org.fr.pinyin.repository.CollectionPlacementRepository;
 import org.fr.pinyin.repository.CollectionRepository;
 import org.fr.pinyin.repository.CollectionSorting;
 import org.fr.pinyin.repository.CopyRemovalRepository;
@@ -41,10 +44,11 @@ public class CollectionService {
     private final CollectionDtoMapper dtoMapper;
     private final CopyMapper copyMapper;
     private final CopyDtoMapper copyDtoMapper;
+    private final CollectionPlacementRepository placements;
 
     public CollectionService(CollectionRepository collections, CopyRepository copies, CopyRemovalRepository removals,
             CollectionMapper mapper, CollectionDtoMapper dtoMapper, CopyMapper copyMapper,
-            CopyDtoMapper copyDtoMapper) {
+            CopyDtoMapper copyDtoMapper, CollectionPlacementRepository placements) {
         this.collections = collections;
         this.copies = copies;
         this.removals = removals;
@@ -52,6 +56,7 @@ public class CollectionService {
         this.dtoMapper = dtoMapper;
         this.copyMapper = copyMapper;
         this.copyDtoMapper = copyDtoMapper;
+        this.placements = placements;
     }
 
     @Transactional
@@ -117,6 +122,22 @@ public class CollectionService {
         CopyCollectionEntity collection = load(id);
         request.copyIds().forEach(copyId -> collection.remove(loadCopy(copyId)));
         return describe(collection);
+    }
+
+    /** Puts the copy in that place of the order of the user and numbers all of them again. */
+    @Transactional
+    public void move(Integer id, Integer copyId, int position) {
+        load(id);
+        List<CollectionPlacementEntity> order = new ArrayList<>(placements.findInOrder(id));
+        CollectionPlacementEntity moved = order.stream()
+                .filter(placement -> placement.getCopyId().equals(copyId))
+                .findFirst()
+                .orElseThrow(() -> new InvalidFieldException("copyId", "O exemplar não está nesta coleção."));
+        order.remove(moved);
+        order.add(Math.min(position, order.size()), moved);
+        for (int index = 0; index < order.size(); index++) {
+            order.get(index).setPosition(index);
+        }
     }
 
     private CollectionResponse describe(CopyCollectionEntity entity) {

@@ -95,13 +95,13 @@ Lista e busca exemplares. Todos os parâmetros são opcionais.
 | `query` | Parte do título (ignora maiúsculas e acentos) ou ISBN completo | todos |
 | `page` | Página, a partir de 0 | 0 |
 | `size` | Itens por página, de 1 a 100 | 24 |
-| `sort` | `SHELF`, `TITLE`, `TITLE_DESC` ou `NEWEST` | `SHELF` |
+| `sort` | `SHELF`, `TITLE`, `TITLE_DESC`, `NEWEST` ou `MANUAL` (só com `collectionId`) | `SHELF` |
 | `collectionId` | Só os exemplares desta coleção | — |
 | `excludedCollectionId` | Só os que não estão nesta coleção | — |
 | `unplaced` | `true`: só os que não estão em nenhuma estante | `false` |
 | `searchAuthors` | `true` para `query` também procurar no nome dos autores | `false` |
 
-Na ordem `SHELF`, os exemplares de uma série ficam juntos, ordenados pelo volume. `TITLE` e `TITLE_DESC` ordenam pelo título (A–Z e Z–A) e `NEWEST` traz primeiro os últimos cadastrados.
+Na ordem `SHELF`, os exemplares de uma série ficam juntos, ordenados pelo volume. `TITLE` e `TITLE_DESC` ordenam pelo título (A–Z e Z–A) e `NEWEST` traz primeiro os últimos cadastrados. `MANUAL` é a ordem que a pessoa fez na coleção; o que nunca foi movido vem no fim, como na estante.
 
 ```json
 {
@@ -295,6 +295,14 @@ A resposta vem em páginas: `page` (começa em 0) e `size` (padrão 24, máximo 
 ### `POST /collections`, `GET`, `PUT` e `DELETE /collections/{id}`
 
 Corpo: `name` (obrigatório e sem repetir, ignorando maiúsculas e acentos) e `description`. Criar responde `201`; excluir responde `204` e apaga só a coleção, os exemplares ficam. Os exemplares de uma coleção são listados em `GET /copies?collectionId={id}`.
+
+### `PUT /collections/{id}/copies/{copyId}/position`
+
+Leva o exemplar a um lugar da ordem manual da coleção. `position` começa em zero e, além do fim, significa último. Responde `204`; `400` se o exemplar não está na coleção.
+
+```json
+{ "position": 0 }
+```
 
 ### `POST /collections/{id}/copies` e `POST /collections/{id}/copies/removal`
 

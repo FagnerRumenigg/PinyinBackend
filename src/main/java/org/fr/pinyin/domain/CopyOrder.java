@@ -7,5 +7,7 @@ public enum CopyOrder {
     TITLE,
     TITLE_DESC,
     /** Last registered first. */
-    NEWEST
+    NEWEST,
+    /** The one the user made, which only exists inside a collection. */
+    MANUAL
 }

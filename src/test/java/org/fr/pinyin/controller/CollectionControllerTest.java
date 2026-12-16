@@ -210,6 +210,51 @@ class CollectionControllerTest extends IntegrationTest {
     }
 
     @Test
+    void startsTheManualOrderAsOnTheShelfAndKeepsWhatTheUserMoves() throws Exception {
+        Integer emma = register("Emma", "Jane Austen", null);
+        add(favorites, hobbit, emma, dune);
+        entityManager.flush();
+        assertManualOrder("Duna", "Emma", "O Hobbit");
+
+        move(favorites, hobbit, 0).andExpect(status().isNoContent());
+        entityManager.flush();
+        assertManualOrder("O Hobbit", "Duna", "Emma");
+
+        Integer akira = register("Akira", "Otomo", null);
+        add(favorites, akira);
+        entityManager.flush();
+        assertManualOrder("O Hobbit", "Duna", "Emma", "Akira");
+
+        move(favorites, hobbit, 99).andExpect(status().isNoContent());
+        entityManager.flush();
+        assertManualOrder("Duna", "Emma", "Akira", "O Hobbit");
+    }
+
+    @Test
+    void refusesAManualOrderWithoutCollectionAndAMoveOfACopyThatIsOutOfIt() throws Exception {
+        add(favorites, dune);
+        entityManager.flush();
+
+        mockMvc.perform(get("/copies").param("sort", "MANUAL"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value("sort"));
+        move(favorites, hobbit, 0).andExpect(status().isBadRequest());
+        move(favorites, dune, -1).andExpect(status().isBadRequest());
+        move(999, dune, 0).andExpect(status().isNotFound());
+    }
+
+    private ResultActions move(Integer collectionId, Integer copyId, int position) throws Exception {
+        return send(put("/collections/" + collectionId + "/copies/" + copyId + "/position"),
+                "{\"position\": " + position + "}");
+    }
+
+    private void assertManualOrder(String... titles) throws Exception {
+        mockMvc.perform(get("/copies").param("sort", "MANUAL").param("collectionId", favorites.toString()))
+                .andExpect(jsonPath("$.items[*].title", contains(titles)))
+                .andExpect(jsonPath("$.totalElements").value(titles.length));
+    }
+
+    @Test
     void refusesWhatDoesNotExist() throws Exception {
         add(999, dune).andExpect(status().isNotFound());
         add(favorites, 999).andExpect(status().isNotFound());
