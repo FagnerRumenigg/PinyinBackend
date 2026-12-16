@@ -59,7 +59,7 @@ public class CopyDtoMapper {
                 details.volume().number(),
                 copy.getAcquiredOn(),
                 copy.getNotes(),
-                edition.getFallbackCoverColor(),
+                edition.getColor(),
                 edition.getCoverPath(),
                 copy.getCreatedAt(),
                 removal,
@@ -79,7 +79,7 @@ public class CopyDtoMapper {
                 details.series(),
                 details.volume().number(),
                 isbnValue(details),
-                edition.getFallbackCoverColor(),
+                edition.getColor(),
                 edition.getCoverPath());
     }
 

@@ -155,7 +155,7 @@ Os dois respondem `404` quando o exemplar não existe.
 
 A capa de um exemplar. No `PUT`, o corpo é a própria imagem (JPG, PNG ou WebP, até 5 MB), com o `Content-Type` correspondente; ela substitui a anterior. `PUT` e `DELETE` respondem `204`; o `GET` devolve a imagem.
 
-Nas respostas dos exemplares, `coverId` é `null` quando não há capa e muda quando a imagem é trocada. Sem capa, usa-se `fallbackCoverColor`.
+Nas respostas dos exemplares, `coverId` é `null` quando não há capa e muda quando a imagem é trocada. `fallbackCoverColor` é a cor do livro: com capa em JPG ou PNG, a predominante da foto, escurecida até o texto claro ser legível; sem capa (ou com WebP, que o Java não lê), o tom sorteado.
 
 | Resposta | Quando |
 |---|---|

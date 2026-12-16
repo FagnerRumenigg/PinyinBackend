@@ -23,13 +23,15 @@ public class CoverService {
     private final CopyRemovalRepository removals;
     private final CopyMapper mapper;
     private final CoverFiles files;
+    private final CoverColorExtractor colors;
 
     public CoverService(CopyRepository copies, CopyRemovalRepository removals, CopyMapper mapper,
-            CoverFiles files) {
+            CoverFiles files, CoverColorExtractor colors) {
         this.copies = copies;
         this.removals = removals;
         this.mapper = mapper;
         this.files = files;
+        this.colors = colors;
     }
 
     @Transactional(readOnly = true)
@@ -45,17 +47,17 @@ public class CoverService {
     public void replace(Integer copyId, byte[] content) {
         Copy copy = loadInCollection(copyId);
         CoverImage cover = toCover(content);
-        change(copy, files.save(cover));
+        change(copy, files.save(cover), colors.extract(cover).orElse(null));
     }
 
     @Transactional
     public void remove(Integer copyId) {
-        change(loadInCollection(copyId), null);
+        change(loadInCollection(copyId), null, null);
     }
 
-    private void change(Copy copy, String name) {
+    private void change(Copy copy, String name, String color) {
         String previous = copy.getEdition().getCoverPath();
-        copy.getEdition().useCover(name);
+        copy.getEdition().useCover(name, color);
         copies.save(mapper.toEntity(copy));
         if (previous != null) {
             deleteAfterCommit(previous);

@@ -31,6 +31,7 @@ public class EditionMapper {
         entity.setVolume(details.volume().number());
         entity.setCoverPath(edition.getCoverPath());
         entity.setFallbackCoverColor(edition.getFallbackCoverColor());
+        entity.setCoverColor(edition.getCoverColor());
         return entity;
     }
 
@@ -38,7 +39,7 @@ public class EditionMapper {
         Edition edition = new Edition(
                 entity.getId(), workMapper.toDomain(entity.getWork()), entity.getFallbackCoverColor());
         edition.describe(toDetails(entity));
-        edition.useCover(entity.getCoverPath());
+        edition.useCover(entity.getCoverPath(), entity.getCoverColor());
         return edition;
     }
 

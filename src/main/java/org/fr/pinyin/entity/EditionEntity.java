@@ -40,6 +40,8 @@ public class EditionEntity {
 
     private String fallbackCoverColor;
 
+    private String coverColor;
+
     public Integer getId() {
         return id;
     }
@@ -110,6 +112,14 @@ public class EditionEntity {
 
     public void setCoverPath(String coverPath) {
         this.coverPath = coverPath;
+    }
+
+    public String getCoverColor() {
+        return coverColor;
+    }
+
+    public void setCoverColor(String coverColor) {
+        this.coverColor = coverColor;
     }
 
     public String getFallbackCoverColor() {
