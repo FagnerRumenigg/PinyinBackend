@@ -10,6 +10,7 @@ public record ListedCopyResponse(
         WorkType type,
         List<String> authors,
         String series,
+        String editionName,
         Integer volume,
         String isbn,
         String fallbackCoverColor,

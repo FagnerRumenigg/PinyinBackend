@@ -58,6 +58,7 @@ Cadastra um exemplar. Só `title` é obrigatório.
   "publisher": "Devir",
   "isbn": "978-85-95084-74-2",
   "series": "Uzumaki",
+  "editionName": "Deluxe",
   "volume": 0,
   "acquiredOn": "2026-11-20",
   "notes": "Presente",
@@ -70,6 +71,7 @@ Cadastra um exemplar. Só `title` é obrigatório.
 - `type`: `BOOK`, `COMIC` ou `MANGA`.
 - `acquiredOn`, `purchasePlace` e `price`: quando, onde e por quanto o exemplar foi comprado.
 - `price`: o que foi pago, sem negativo e com até duas casas.
+- `editionName`: a edição em que a editora lançou, como `Perfect Edition` ou `Deluxe`; ausente, é a edição comum.
 - `volume`: ausente = não informado, `0` = único, `1` em diante = numerado.
 - `collectionIds`: coleções em que o exemplar fica. Ausente, não altera as coleções; `[]` retira de todas.
 
@@ -108,6 +110,7 @@ Na ordem `SHELF`, os exemplares de uma série ficam juntos, ordenados pelo volum
       "type": "MANGA",
       "authors": ["Junji Ito"],
       "series": "Uzumaki",
+      "editionName": "Deluxe",
       "volume": 0,
       "isbn": "9788595084742",
       "fallbackCoverColor": "#214E32",
@@ -137,7 +140,7 @@ Servem para marcar vários exemplares de uma vez sem trazer os dados deles. Os d
 }
 ```
 
-`GET /copies/selection/ids` responde só os identificadores, na ordem em que ficariam na estante (série por série, volume por volume; os sem série no fim). Com `series` ou `author` (nome exato), traz apenas os daquela série ou daquele autor.
+`GET /copies/selection/ids` responde só os identificadores, na ordem em que ficariam na estante (série por série, volume por volume; os sem série no fim). Com `series` ou `author` (nome exato), traz apenas os daquela série ou daquele autor. A série de uma edição própria é contada à parte e escrita como `Soul Eater (Perfect Edition)`.
 
 ```json
 [3, 2, 4, 1]
@@ -182,13 +185,13 @@ As imagens ficam na pasta `covers`, ao lado do arquivo do banco. A cópia de seg
 
 ### `POST /series/copies`
 
-Cadastra de uma vez os volumes de uma série, numerados de 1 a `volumes` (no máximo 200), todos com os mesmos dados e o mesmo tom de capa. `title` e `volumes` são obrigatórios; sem `series`, o título dá nome à série. Aceita ainda `series`, `type`, `authors`, `publisher` e `collectionIds`, como em `POST /copies`. O que é de cada exemplar, como o ISBN e os dados da compra, se informa depois.
+Cadastra de uma vez os volumes de uma série, numerados de 1 a `volumes` (no máximo 200), todos com os mesmos dados e o mesmo tom de capa. `title` e `volumes` são obrigatórios; sem `series`, o título dá nome à série. Aceita ainda `series`, `editionName`, `type`, `authors`, `publisher` e `collectionIds`, como em `POST /copies`. O que é de cada exemplar, como o ISBN e os dados da compra, se informa depois.
 
 ```json
 { "title": "Vinland Saga", "volumes": 27, "type": "MANGA", "authors": ["Makoto Yukimura"], "publisher": "Panini" }
 ```
 
-Os volumes que a série já tem no acervo não são cadastrados de novo. A resposta (`201`) diz o que foi feito:
+Os volumes que a série já tem no acervo, na mesma edição, não são cadastrados de novo. A resposta (`201`) diz o que foi feito:
 
 ```json
 { "registered": 24, "skippedVolumes": [1, 2, 3] }
@@ -198,7 +201,7 @@ Responde `400` sem título, sem `volumes`, com mais de 200 ou com uma coleção 
 
 ### `GET /series`
 
-Lista as séries salvas, em ordem alfabética (no máximo 20). O parâmetro opcional `query` filtra por parte do nome, ignorando maiúsculas e acentos.
+Lista as séries salvas, cada edição à parte, em ordem alfabética (no máximo 20). O parâmetro opcional `query` filtra por parte do nome, ignorando maiúsculas e acentos.
 
 Cada série traz os dados do último exemplar cadastrado nela, para preencher o próximo volume:
 
@@ -206,6 +209,7 @@ Cada série traz os dados do último exemplar cadastrado nela, para preencher o 
 [
   {
     "name": "Locke & Key",
+    "editionName": null,
     "authors": ["Joe Hill", "Gabriel Rodríguez"],
     "type": "COMIC",
     "publisher": "Panini"
@@ -223,22 +227,23 @@ Os três `GET` vêm em páginas, por ordem de nome: `query` (parte do nome), `pa
 
 | Caminho | Cada item |
 |---|---|
-| `/series/registry` | `name`, `authors`, `type`, `publisher` (do último volume cadastrado) e `volumes` |
+| `/series/registry` | `name`, `editionName`, `authors`, `type`, `publisher` (do último volume cadastrado) e `volumes` |
 | `/authors` | `name` e `books` |
 | `/people` | `name`, `loans` e `openLoans` |
 
-`PUT` e `DELETE` recebem o nome atual no parâmetro `name` e respondem `204`.
+`PUT` e `DELETE` recebem o nome atual no parâmetro `name` e respondem `204`. Na série, a edição atual vai em `editionName`; sem ele, é a edição comum.
 
 ```
 PUT /series/registry?name=Vinland
-{ "name": "Vinland Saga", "authors": ["Makoto Yukimura"], "type": "MANGA", "publisher": "Panini", "merge": false }
+{ "name": "Vinland Saga", "editionName": "Deluxe", "authors": ["Makoto Yukimura"], "type": "MANGA", "publisher": "Panini", "merge": false }
 
 PUT /authors?name=Yukimura      { "name": "Makoto Yukimura", "merge": false }
 PUT /people?name=Ana            { "name": "Ana Lima", "merge": false }
 ```
 
 - Na série, só o que difere do último volume é gravado, em todos os volumes; o resto continua como está em cada um. Volume com o título igual ao nome da série acompanha o nome novo.
-- Trocar um nome por outro que já existe responde `409`; com `"merge": true`, junta os dois.
+- A mesma série em outra edição é outra série: cadastrar, excluir e organizar na estante não misturam as duas.
+- Trocar um nome (na série, nome e edição) por outro que já existe responde `409`; com `"merge": true`, junta os dois.
 - `DELETE /series/registry` exclui de vez todos os volumes, como em `POST /copies/deletion`.
 - `DELETE /authors` tira o nome dos livros, que ficam.
 - `DELETE /people` apaga o histórico de empréstimos da pessoa; com um empréstimo em aberto, responde `409`.
@@ -412,7 +417,7 @@ Todos os exemplares da estante que estão no acervo devem vir, cada um uma vez; 
 
 ### `POST /shelves/{id}/organization`
 
-Organiza a estante sozinha, sem corpo: por série, volume e depois título (quem não tem série vem depois). Cada prateleira mantém a quantidade de livros que já tinha, e cada série vira uma pilha. Responde a estante atualizada.
+Organiza a estante sozinha, sem corpo: por série, edição, volume e depois título (quem não tem série vem depois). Cada prateleira mantém a quantidade de livros que já tinha, e cada série vira uma pilha. Responde a estante atualizada.
 
 ### `GET` e `PUT /cover-tones`
 

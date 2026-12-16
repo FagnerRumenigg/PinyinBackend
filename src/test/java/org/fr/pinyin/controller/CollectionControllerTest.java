@@ -270,7 +270,7 @@ class CollectionControllerTest extends IntegrationTest {
     }
 
     private Integer register(String title, String author, List<Integer> collectionIds) {
-        return copies.register(new CopyRequest(title, null, List.of(author), null, null, null,
+        return copies.register(new CopyRequest(title, null, List.of(author), null, null, null, null,
                 null, null, null, collectionIds, null, null)).id();
     }
 

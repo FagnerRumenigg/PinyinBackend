@@ -38,7 +38,7 @@ public class CopySelectionService {
         Map<Integer, List<String>> authors = authorsByWork();
         return new CopySelectionResponse(
                 marks.size(),
-                groups(marks, mark -> mark.series() == null ? List.of() : List.of(mark.series())),
+                groups(marks, mark -> mark.series() == null ? List.of() : List.of(mark.seriesLabel())),
                 groups(marks, mark -> authors.getOrDefault(mark.workId(), List.of())));
     }
 
@@ -47,7 +47,7 @@ public class CopySelectionService {
     public List<Integer> identify(CopySelectionRequest request) {
         Map<Integer, List<String>> authors = authorsByWork();
         return marks(request).stream()
-                .filter(mark -> request.series() == null || request.series().equals(mark.series()))
+                .filter(mark -> request.series() == null || request.series().equals(mark.seriesLabel()))
                 .filter(mark -> request.author() == null
                         || authors.getOrDefault(mark.workId(), List.of()).contains(request.author()))
                 .map(CopyMark::copyId)

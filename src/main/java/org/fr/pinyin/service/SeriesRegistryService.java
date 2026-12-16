@@ -8,13 +8,14 @@ import java.util.stream.Collectors;
 import org.fr.pinyin.domain.Copy;
 import org.fr.pinyin.domain.Edition;
 import org.fr.pinyin.domain.EditionDetails;
-import org.fr.pinyin.domain.SearchText;
+import org.fr.pinyin.domain.SeriesKey;
 import org.fr.pinyin.domain.Work;
 import org.fr.pinyin.dto.RegistryPageResponse;
 import org.fr.pinyin.dto.RegistrySearchRequest;
 import org.fr.pinyin.dto.SeriesSummaryResponse;
 import org.fr.pinyin.dto.SeriesUpdateRequest;
 import org.fr.pinyin.entity.CopyEntity;
+import org.fr.pinyin.entity.EditionEntity;
 import org.fr.pinyin.exception.NameNotFoundException;
 import org.fr.pinyin.mapper.CopyMapper;
 import org.fr.pinyin.repository.CopyRepository;
@@ -37,18 +38,19 @@ public class SeriesRegistryService {
 
     @Transactional(readOnly = true)
     public RegistryPageResponse<SeriesSummaryResponse> list(RegistrySearchRequest request) {
-        Map<String, List<CopyEntity>> series = repository.findAllInSeries().stream()
-                .collect(Collectors.groupingBy(
-                        copy -> copy.getEdition().getSearchSeries(), LinkedHashMap::new, Collectors.toList()));
+        Map<SeriesKey, List<CopyEntity>> series = repository.findAllInSeries().stream()
+                .collect(Collectors.groupingBy(this::keyOf, LinkedHashMap::new, Collectors.toList()));
         List<SeriesSummaryResponse> summaries = series.values().stream().map(this::summarize).toList();
-        return Registry.page(summaries, SeriesSummaryResponse::name, request);
+        return Registry.page(
+                summaries, summary -> new SeriesKey(summary.name(), summary.editionName()).label(), request);
     }
 
     @Transactional
-    public void update(String name, SeriesUpdateRequest request) {
-        List<CopyEntity> volumes = volumesOf(name);
-        boolean isTaken = !repository.findBySeries(SearchText.normalize(request.name())).isEmpty();
-        Registry.requireConfirmedMerge(name, request.name(), isTaken, request.merge());
+    public void update(SeriesKey current, SeriesUpdateRequest request) {
+        List<CopyEntity> volumes = volumesOf(current);
+        SeriesKey target = new SeriesKey(request.name(), request.editionName());
+        boolean isTaken = !target.isSameAs(current) && !matching(target).isEmpty();
+        Registry.requireConfirmedMerge(current.label(), target.label(), isTaken, request.merge());
         SeriesSummaryResponse before = summarize(volumes);
         List<Copy> changed = volumes.stream().map(mapper::toDomain).toList();
         changed.forEach(volume -> {
@@ -58,16 +60,29 @@ public class SeriesRegistryService {
     }
 
     @Transactional
-    public void delete(String name) {
-        deletion.delete(volumesOf(name).stream().map(CopyEntity::getId).toList());
+    public void delete(SeriesKey series) {
+        deletion.delete(volumesOf(series).stream().map(CopyEntity::getId).toList());
     }
 
-    private List<CopyEntity> volumesOf(String name) {
-        List<CopyEntity> volumes = repository.findBySeries(SearchText.normalize(name));
+    private List<CopyEntity> volumesOf(SeriesKey series) {
+        List<CopyEntity> volumes = matching(series);
         if (volumes.isEmpty()) {
-            throw new NameNotFoundException(name);
+            throw new NameNotFoundException(series.label());
         }
         return volumes;
+    }
+
+    private List<CopyEntity> matching(SeriesKey series) {
+        SeriesKey wanted = series.normalized();
+        return repository.findBySeries(wanted.name()).stream()
+                .filter(copy -> keyOf(copy).equals(wanted))
+                .toList();
+    }
+
+    /** The series of a volume, in the form used to compare. */
+    private SeriesKey keyOf(CopyEntity copy) {
+        EditionEntity edition = copy.getEdition();
+        return new SeriesKey(edition.getSearchSeries(), edition.getSearchEditionName());
     }
 
     /** The volumes come in the order they were registered: the last one describes the series. */
@@ -75,8 +90,8 @@ public class SeriesRegistryService {
         Edition edition = mapper.toDomain(volumes.getLast()).getEdition();
         Work work = edition.getWork();
         return new SeriesSummaryResponse(
-                edition.getDetails().series(), work.getAuthors(), work.getType(),
-                edition.getDetails().publisher(), volumes.size());
+                edition.getDetails().series(), edition.getDetails().editionName(), work.getAuthors(),
+                work.getType(), edition.getDetails().publisher(), volumes.size());
     }
 
     /** What a volume has of its own stays, unless that very field was changed. */
@@ -98,6 +113,10 @@ public class SeriesRegistryService {
         String publisher = Objects.equals(after.publisher(), before.publisher())
                 ? details.publisher()
                 : after.publisher();
-        volume.getEdition().describe(new EditionDetails(publisher, details.isbn(), series, details.volume()));
+        String editionName = Objects.equals(after.editionName(), before.editionName())
+                ? details.editionName()
+                : after.editionName();
+        volume.getEdition().describe(
+                new EditionDetails(publisher, details.isbn(), series, editionName, details.volume()));
     }
 }

@@ -56,6 +56,7 @@ public class CopyDtoMapper {
                 details.publisher(),
                 isbnValue(details),
                 details.series(),
+                details.editionName(),
                 details.volume().number(),
                 copy.getAcquiredOn(),
                 copy.getNotes(),
@@ -79,6 +80,7 @@ public class CopyDtoMapper {
                 work.getType(),
                 work.getAuthors(),
                 details.series(),
+                details.editionName(),
                 details.volume().number(),
                 isbnValue(details),
                 edition.getColor(),
@@ -93,6 +95,7 @@ public class CopyDtoMapper {
                 summary.type(),
                 summary.authors(),
                 summary.series(),
+                summary.editionName(),
                 summary.volume(),
                 summary.isbn(),
                 summary.fallbackCoverColor(),
@@ -109,6 +112,7 @@ public class CopyDtoMapper {
                 summary.type(),
                 summary.authors(),
                 summary.series(),
+                summary.editionName(),
                 summary.volume(),
                 summary.isbn(),
                 summary.fallbackCoverColor(),
@@ -123,6 +127,7 @@ public class CopyDtoMapper {
         EditionDetails details = edition.getDetails();
         return new SeriesResponse(
                 details.series(),
+                details.editionName(),
                 work.getAuthors(),
                 work.getType(),
                 details.publisher());
@@ -138,6 +143,7 @@ public class CopyDtoMapper {
                 request.publisher(),
                 isbn,
                 request.series(),
+                request.editionName(),
                 new Volume(request.volume()));
     }
 }

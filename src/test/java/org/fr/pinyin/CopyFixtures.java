@@ -29,7 +29,7 @@ public final class CopyFixtures {
         work.creditTo(List.of("Junji Ito", "Outro autor"));
         Edition edition = new Edition(work, COLOR);
         edition.describe(new EditionDetails(
-                "Devir", new Isbn("9788595084742"), "Uzumaki", Volume.single()));
+                "Devir", new Isbn("9788595084742"), "Uzumaki", null, Volume.single()));
         edition.useCover("capas/uzumaki.jpg", "#1F4260");
         Copy copy = new Copy(edition, CREATED_AT);
         copy.recordAcquisition(LocalDate.of(2026, 11, 20));

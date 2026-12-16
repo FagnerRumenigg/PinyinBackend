@@ -160,7 +160,7 @@ class CoverToneControllerTest extends IntegrationTest {
     }
 
     private org.fr.pinyin.dto.CopyResponse register() {
-        return copies.register(new CopyRequest("Duna", WorkType.BOOK, List.of(), null, null, null,
+        return copies.register(new CopyRequest("Duna", WorkType.BOOK, List.of(), null, null, null, null,
                 null, null, null, null, null, null));
     }
 

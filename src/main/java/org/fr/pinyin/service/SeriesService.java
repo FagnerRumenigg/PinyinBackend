@@ -1,8 +1,10 @@
 package org.fr.pinyin.service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import org.fr.pinyin.domain.SearchText;
+import org.fr.pinyin.domain.SeriesKey;
 import org.fr.pinyin.domain.SeriesVolumes;
 import org.fr.pinyin.dto.SeriesRegistrationRequest;
 import org.fr.pinyin.dto.SeriesRegistrationResponse;
@@ -39,8 +41,9 @@ public class SeriesService {
     @Transactional
     public SeriesRegistrationResponse register(SeriesRegistrationRequest request) {
         SeriesVolumes volumes = new SeriesVolumes(request.volumes());
+        SeriesKey series = request.seriesKey().normalized();
         Set<Integer> owned = repository.findVolumesOfSeries(
-                SearchText.normalize(request.seriesName()), volumes.total());
+                series.name(), Objects.toString(series.editionName(), ""), volumes.total());
         List<Integer> missing = volumes.missingFrom(owned);
         String color = coverColorPicker.pick();
         missing.forEach(volume -> copies.register(request.toCopy(volume), color));

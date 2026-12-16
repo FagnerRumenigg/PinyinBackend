@@ -69,6 +69,20 @@ class CopySelectionTest extends IntegrationTest {
     }
 
     @Test
+    void countsAndIdentifiesEachEditionOfASeriesOnItsOwn() throws Exception {
+        int illustrated = copies.register(new CopyRequest("As Duas Torres", WorkType.BOOK, List.of(), null, null,
+                "O Senhor dos Anéis", "Ilustrada", 2, null, null, null, null, null)).id();
+
+        mockMvc.perform(get("/copies/selection"))
+                .andExpect(jsonPath("$.series[*].name",
+                        contains("O Senhor dos Anéis", "O Senhor dos Anéis (Ilustrada)")));
+        mockMvc.perform(get("/copies/selection/ids").param("series", "O Senhor dos Anéis (Ilustrada)"))
+                .andExpect(jsonPath("$", contains(illustrated)));
+        mockMvc.perform(get("/copies/selection/ids").param("series", "O Senhor dos Anéis"))
+                .andExpect(jsonPath("$", contains(firstVolume, secondVolume)));
+    }
+
+    @Test
     void keepsToWhatWasSearched() throws Exception {
         mockMvc.perform(get("/copies/selection").param("query", "austen").param("searchAuthors", "true"))
                 .andExpect(jsonPath("$.total").value(1))
@@ -79,6 +93,6 @@ class CopySelectionTest extends IntegrationTest {
 
     private int register(String title, List<String> authors, String series, Integer volume) {
         return copies.register(new CopyRequest(title, WorkType.BOOK, authors, null, null,
-                series, volume, null, null, null, null, null)).id();
+                series, null, volume, null, null, null, null, null)).id();
     }
 }

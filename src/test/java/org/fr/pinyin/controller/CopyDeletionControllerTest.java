@@ -121,7 +121,7 @@ class CopyDeletionControllerTest extends IntegrationTest {
 
     private int register(String title) {
         return copies.register(new CopyRequest(
-                title, null, List.of("Autor"), null, null, null, null, null, null, null, null, null)).id();
+                title, null, List.of("Autor"), null, null, null, null, null, null, null, null, null, null)).id();
     }
 
     private ResultActions delete(int... copyIds) throws Exception {

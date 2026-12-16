@@ -89,7 +89,7 @@ class SuggestionControllerTest extends IntegrationTest {
 
     private void register(String publisher, String purchasePlace, String... authors) {
         service.register(new CopyRequest("Título", WorkType.COMIC, List.of(authors), publisher,
-                null, null, null, null, null, null, purchasePlace, null));
+                null, null, null, null, null, null, null, purchasePlace, null));
     }
 
     private ResultActions search(String field, String query) throws Exception {

@@ -19,6 +19,7 @@ public record CopyResponse(
         String publisher,
         String isbn,
         String series,
+        String editionName,
         Integer volume,
         LocalDate acquiredOn,
         String notes,

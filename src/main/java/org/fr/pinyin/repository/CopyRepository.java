@@ -49,7 +49,7 @@ public interface CopyRepository extends JpaRepository<CopyEntity, Integer> {
     String MANUAL_ORDER = """
 
             order by case when placed.position is null then 1 else 0 end, placed.position,
-                coalesce(edition.searchSeries, work.searchTitle), edition.volume, work.searchTitle, copy.id
+                coalesce(edition.searchSeries, work.searchTitle), edition.searchEditionName, edition.volume, work.searchTitle, copy.id
             """;
 
     /** The copies of one collection in the order of the user; the page brings no order of its own. */
@@ -98,7 +98,7 @@ public interface CopyRepository extends JpaRepository<CopyEntity, Integer> {
 
     /** Every copy that matches, in the order they would stand on a shelf. */
     @Query("""
-            select new org.fr.pinyin.repository.CopyMark(copy.id, work.id, edition.series)
+            select new org.fr.pinyin.repository.CopyMark(copy.id, work.id, edition.series, edition.editionName)
             from CopyEntity copy
             join copy.edition edition
             join edition.work work
@@ -106,7 +106,7 @@ public interface CopyRepository extends JpaRepository<CopyEntity, Integer> {
             """ + MATCHES + """
 
             order by case when edition.searchSeries is null then 1 else 0 end,
-                edition.searchSeries, edition.volume, work.searchTitle, copy.id
+                edition.searchSeries, edition.searchEditionName, edition.volume, work.searchTitle, copy.id
             """)
     List<CopyMark> findMarks(
             @Param("titlePattern") String titlePattern,
@@ -148,12 +148,15 @@ public interface CopyRepository extends JpaRepository<CopyEntity, Integer> {
     /** The volumes of a series that are in the collection, up to the last one asked for. */
     @Query("""
             select copy.edition.volume from CopyEntity copy
-            where copy.edition.searchSeries = :series and copy.edition.volume between 1 and :last
+            where copy.edition.searchSeries = :series
+                and coalesce(copy.edition.searchEditionName, '') = :editionName
+                and copy.edition.volume between 1 and :last
                 and
             """ + IN_COLLECTION)
-    Set<Integer> findVolumesOfSeries(@Param("series") String series, @Param("last") int last);
+    Set<Integer> findVolumesOfSeries(
+            @Param("series") String series, @Param("editionName") String editionName, @Param("last") int last);
 
-    /** One copy per series, the last one registered, in alphabetical order of series. */
+    /** One copy per series and edition, the last one registered, in alphabetical order. */
     @Query("""
             select copy from CopyEntity copy
             join fetch copy.edition edition
@@ -164,8 +167,8 @@ public interface CopyRepository extends JpaRepository<CopyEntity, Integer> {
                     and not exists (
                         select removal.id from CopyRemovalEntity removal
                         where removal.copy = other and removal.restoredAt is null)
-                group by other.edition.searchSeries)
-            order by edition.searchSeries
+                group by other.edition.searchSeries, other.edition.searchEditionName)
+            order by edition.searchSeries, edition.searchEditionName
             """)
     List<CopyEntity> findLatestOfEachSeries(@Param("seriesPattern") String seriesPattern, Limit limit);
 }
