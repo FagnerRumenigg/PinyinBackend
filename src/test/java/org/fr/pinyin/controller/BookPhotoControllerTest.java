@@ -158,7 +158,7 @@ class BookPhotoControllerTest extends IntegrationTest {
     void asksForTheKeyBeforeReading() throws Exception {
         mockMvc.perform(photo())
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("Cadastre a chave da IA nas Configurações para cadastrar por foto."));
+                .andExpect(jsonPath("$.message").value("Cadastre a chave da IA nas Configurações para o programa ler a foto."));
         assertThat(REQUESTS).isEmpty();
     }
 

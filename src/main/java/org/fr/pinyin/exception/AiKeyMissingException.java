@@ -4,6 +4,6 @@ package org.fr.pinyin.exception;
 public class AiKeyMissingException extends RuntimeException {
 
     public AiKeyMissingException() {
-        super("Cadastre a chave da IA nas Configurações para cadastrar por foto.");
+        super("Cadastre a chave da IA nas Configurações para o programa ler a foto.");
     }
 }
