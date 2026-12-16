@@ -88,17 +88,6 @@ Comparação feita com 33 ISBNs de livros brasileiros do acervo:
 
 Cada fonte fica atrás de uma interface. Sem o catálogo, o cadastro manual continua funcionando.
 
-## Cadastro por foto
-
-**Escolha:** o Claude (`claude-haiku-5-5`) lê a foto de um livro e devolve título, autores, editora, ISBN e volume; o resultado passa pelo catálogo acima e só preenche o formulário, como a busca por título.
-
-- **Chave:** é do usuário, colada nas Configurações e guardada só no banco local. Uma chave dentro do instalador seria pública, porque o repositório é aberto.
-- **Sem o SDK oficial:** a chamada vai direto à API de mensagens, pelo `RestClient` que o projeto já usa. O SDK em Java acrescenta cerca de 49 MB ao jar (52,7 → 109 MiB), o que desfaria o ganho do instalador menor.
-- **Saída estruturada:** a resposta segue um esquema JSON e, mesmo assim, é tratada como dado de fora: textos cortados, ISBN conferido pelo formato e volume só se for um número.
-- **Privacidade:** só a foto vai à Anthropic; nada é registrado em log além do código do erro.
-- **Pelo chat do usuário:** `POST /catalog/reading` aceita o que a pessoa leu com a IA de chat que já usa (a interface mostra um prompt pronto e recebe o JSON colado). Não há chave nem custo extra; a resposta passa pelas mesmas conferências.
-- **Sem a IA:** o cadastro manual e a busca por catálogo continuam como antes.
-
 ## Ordem de validação
 
 1. **Distribuição local:** validar Java 25, Spring Boot e SQLite no Windows limpo. Essa decisão afeta a entrega de todos os fluxos.

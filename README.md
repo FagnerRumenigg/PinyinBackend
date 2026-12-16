@@ -390,45 +390,6 @@ Os dados vêm da [BrasilAPI](https://brasilapi.com.br) (cadastro da CBL). A capa
 | `404` | o catálogo não conhece o ISBN |
 | `503` | o catálogo está indisponível |
 
-### `POST /catalog/image`
-
-Lê a foto de um livro (capa, contracapa, lombada ou código de barras) e devolve os dados para preencher o cadastro. O corpo é a própria imagem (JPG, PNG ou WebP, até 5 MB), com o `Content-Type` correspondente. Nada é salvo.
-
-```json
-{
-  "title": "O iluminado",
-  "authors": ["Stephen King"],
-  "publisher": "Suma",
-  "isbn": "9788581050485",
-  "volume": null,
-  "editions": [ { "isbn": "9788581050485", "title": "O iluminado", "authors": ["Stephen King"], "publisher": "Suma das Letras", "cover": null } ]
-}
-```
-
-A leitura é feita pelo Claude (modelo `claude-haiku-5-5`, na API da Anthropic) com **a chave do próprio usuário**, que fica só no banco local. A foto é enviada a esse serviço, e só ela. Os campos que não puderam ser lidos vêm `null`. `editions` traz o que o catálogo conhece: pelo ISBN lido, se houver, ou pelo título (mesmo formato de `/catalog/search`); fica vazio se o catálogo não responder ou não conhecer o livro.
-
-| Resposta | Quando |
-|---|---|
-| `400` | o arquivo não é uma imagem aceita ou passa de 5 MB |
-| `409` | não há chave salva, ou o serviço recusou a chave |
-| `415` | o `Content-Type` não é de uma imagem aceita |
-| `422` | não foi possível ler um livro na foto |
-| `503` | o serviço de leitura está indisponível |
-
-### `POST /catalog/reading`
-
-Procura a edição de um livro a partir do que uma pessoa leu na foto, por exemplo com o chat de uma IA, sem chave nem serviço de IA. O corpo é JSON, com tudo opcional, mas ao menos título, autor ou ISBN:
-
-```json
-{ "title": "O iluminado", "authors": ["Stephen King"], "publisher": "Suma", "isbn": "9788581050485", "volume": null }
-```
-
-A resposta é a de `POST /catalog/image`. O conteúdo é tratado como dado de fora: textos cortados, ISBN conferido pelo formato, volume só se for um número. Responde `400` sem nada para procurar ou com campos grandes demais.
-
-### `GET`, `PUT` e `DELETE /settings/ai-key`
-
-A chave do serviço de leitura de fotos. O `PUT` recebe `{"apiKey": "..."}` e o `GET` devolve só `{"configured": true}`: a chave nunca é devolvida. O `DELETE` apaga a chave e responde `204`. A chave fica em texto no banco local, e portanto também nas cópias de segurança dele; não vai no instalador nem no repositório.
-
 ## Documentos
 
 - [Documento do back-end](docs/BACKEND.md)
