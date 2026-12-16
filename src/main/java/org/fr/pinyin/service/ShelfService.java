@@ -17,6 +17,7 @@ import org.fr.pinyin.dto.ShelfLayoutRequest;
 import org.fr.pinyin.dto.ShelfListRequest;
 import org.fr.pinyin.dto.ShelfPageResponse;
 import org.fr.pinyin.dto.ShelfRowLayoutRequest;
+import org.fr.pinyin.dto.ShelfRowRequest;
 import org.fr.pinyin.dto.ShelfRequest;
 import org.fr.pinyin.dto.ShelfResponse;
 import org.fr.pinyin.dto.ShelfRowResponse;
@@ -123,6 +124,13 @@ public class ShelfService {
         ShelfEntity shelf = load(id);
         shelf.addRow();
         shelves.flush();
+        return describe(shelf);
+    }
+
+    @Transactional
+    public ShelfDetailResponse renameRow(Integer id, Integer rowId, ShelfRowRequest request) {
+        ShelfEntity shelf = load(id);
+        rowOf(shelf, rowId).rename(request.name());
         return describe(shelf);
     }
 
@@ -283,7 +291,8 @@ public class ShelfService {
                             placement.isStartsPile()));
         }
         List<ShelfRowResponse> rows = shelf.getRows().stream()
-                .map(row -> new ShelfRowResponse(row.getId(), row.getPosition(), byRow.getOrDefault(row.getId(), List.of())))
+                .map(row -> new ShelfRowResponse(
+                        row.getId(), row.getPosition(), row.getName(), byRow.getOrDefault(row.getId(), List.of())))
                 .toList();
         return new ShelfDetailResponse(shelf.getId(), shelf.getName(), rows);
     }

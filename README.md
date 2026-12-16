@@ -336,11 +336,21 @@ Lista as estantes por nome: `id`, `name`, `rowCount` (prateleiras) e `copyCount`
 
 ### `POST /shelves`, `GET`, `PUT` e `DELETE /shelves/{id}`
 
-Corpo: `name` (obrigatório e sem repetir, ignorando maiúsculas e acentos). Uma estante nova nasce com uma prateleira. Criar responde `201`. `GET` e as demais respostas trazem `rows`: cada prateleira com `id`, `position` (a partir de 1) e `copies`, no formato resumido (com `lent`, se o exemplar está emprestado, e `startsPile`, se uma nova pilha começa nele) e na ordem em que estão. Não há limite de exemplares por prateleira. Excluir responde `204` e os exemplares ficam na biblioteca, sem estante.
+Corpo: `name` (obrigatório e sem repetir, ignorando maiúsculas e acentos). Uma estante nova nasce com uma prateleira. Criar responde `201`. `GET` e as demais respostas trazem `rows`: cada prateleira com `id`, `position` (a partir de 1), `name` (nulo se não tiver nome) e `copies`, no formato resumido (com `lent`, se o exemplar está emprestado, e `startsPile`, se uma nova pilha começa nele) e na ordem em que estão. Não há limite de exemplares por prateleira. Excluir responde `204` e os exemplares ficam na biblioteca, sem estante.
 
 ### `POST /shelves/{id}/rows` e `DELETE /shelves/{id}/rows/{rowId}`
 
 Acrescentam uma prateleira no fim, `201`, ou removem uma, renumerando as outras. Os exemplares da prateleira removida ficam sem estante. A estante mantém ao menos uma prateleira (`400` ao tentar remover a última).
+
+### `PUT /shelves/{id}/rows/{rowId}`
+
+Dá nome a uma prateleira, com até 60 caracteres. Em branco, ela volta a ser chamada pelo número (`name` nulo nas respostas).
+
+```json
+{ "name": "Mangás" }
+```
+
+Responde a estante atualizada. Prateleira que não é da estante responde `404`.
 
 ### `POST /shelves/{id}/rows/{rowId}/copies` e `POST /shelves/{id}/copies/removal`
 

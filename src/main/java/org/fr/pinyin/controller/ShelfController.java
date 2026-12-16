@@ -8,6 +8,7 @@ import org.fr.pinyin.dto.ShelfLayoutRequest;
 import org.fr.pinyin.dto.ShelfListRequest;
 import org.fr.pinyin.dto.ShelfPageResponse;
 import org.fr.pinyin.dto.ShelfRequest;
+import org.fr.pinyin.dto.ShelfRowRequest;
 import org.fr.pinyin.service.ShelfService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -63,6 +64,12 @@ public class ShelfController {
     @ResponseStatus(HttpStatus.CREATED)
     public ShelfDetailResponse addRow(@PathVariable Integer id) {
         return service.addRow(id);
+    }
+
+    @PutMapping(path = "/{id}/rows/{rowId}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ShelfDetailResponse renameRow(
+            @PathVariable Integer id, @PathVariable Integer rowId, @Valid @RequestBody ShelfRowRequest request) {
+        return service.renameRow(id, rowId, request);
     }
 
     @DeleteMapping("/{id}/rows/{rowId}")

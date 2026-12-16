@@ -23,6 +23,8 @@ public class ShelfRowEntity {
 
     private int position;
 
+    private String name;
+
     protected ShelfRowEntity() {
     }
 
@@ -41,6 +43,15 @@ public class ShelfRowEntity {
 
     public int getPosition() {
         return position;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    /** A blank name leaves the level without one. */
+    public void rename(String name) {
+        this.name = name == null || name.isBlank() ? null : name.strip();
     }
 
     void setPosition(int position) {
