@@ -1,21 +1,16 @@
 package org.fr.pinyin.dto;
 
-import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PastOrPresent;
-import jakarta.validation.constraints.PositiveOrZero;
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
-import org.fr.pinyin.domain.CopyCondition;
 import org.fr.pinyin.domain.SeriesVolumes;
 import org.fr.pinyin.domain.WorkType;
 
 /**
- * What the copies of a series share. The ISBN and the cover change with each volume, so they are not here.
+ * What the volumes of a series share. What changes from one to another, as the ISBN, the price or the
+ * condition, is informed later, on each copy.
  *
  * @param series  when blank, the title names the series
  * @param volumes how many volumes the series has, registered from the first
@@ -32,14 +27,7 @@ public record SeriesRegistrationRequest(
         String publisher,
         String language,
         String format,
-        @PastOrPresent(message = "A data de aquisição não pode estar no futuro.") LocalDate acquiredOn,
-        String notes,
-        List<@NotNull(message = "Coleção inválida.") Integer> collectionIds,
-        CopyCondition condition,
-        String location,
-        @PositiveOrZero(message = "O preço não pode ser negativo.")
-        @Digits(integer = 7, fraction = 2, message = "Informe o preço com até duas casas depois da vírgula.")
-        BigDecimal price) {
+        List<@NotNull(message = "Coleção inválida.") Integer> collectionIds) {
 
     public String seriesName() {
         return series == null || series.isBlank() ? title.strip() : series.strip();
@@ -48,6 +36,6 @@ public record SeriesRegistrationRequest(
     /** The registration of one of the volumes. */
     public CopyRequest toCopy(int volume) {
         return new CopyRequest(title, type, authors, publisher, language, format, null, seriesName(), volume,
-                acquiredOn, notes, collectionIds, condition, location, price);
+                null, null, collectionIds, null, null, null);
     }
 }

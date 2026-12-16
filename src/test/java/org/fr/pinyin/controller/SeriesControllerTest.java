@@ -76,7 +76,7 @@ class SeriesControllerTest extends IntegrationTest {
     void registersEveryVolumeAlikeAndNumberedFromTheFirst() throws Exception {
         registerSeries("""
                 {"title": "Vinland Saga", "series": "Vinland", "volumes": 3, "type": "MANGA",
-                 "authors": ["Makoto Yukimura"], "publisher": "Panini", "price": 39.90}
+                 "authors": ["Makoto Yukimura"], "publisher": "Panini"}
                 """)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.registered").value(3))

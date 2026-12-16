@@ -174,7 +174,7 @@ As imagens ficam na pasta `covers`, ao lado do arquivo do banco. A cópia de seg
 
 ### `POST /series/copies`
 
-Cadastra de uma vez os volumes de uma série, numerados de 1 a `volumes` (no máximo 200), todos com os mesmos dados e o mesmo tom de capa. `title` e `volumes` são obrigatórios; sem `series`, o título dá nome à série. Os demais campos são os de `POST /copies`, sem `isbn` e `volume`, que mudam a cada exemplar.
+Cadastra de uma vez os volumes de uma série, numerados de 1 a `volumes` (no máximo 200), todos com os mesmos dados e o mesmo tom de capa. `title` e `volumes` são obrigatórios; sem `series`, o título dá nome à série. Aceita ainda `series`, `type`, `authors`, `publisher`, `language`, `format` e `collectionIds`, como em `POST /copies`. O que é de cada exemplar, como estado e preço, se informa depois.
 
 ```json
 { "title": "Vinland Saga", "volumes": 27, "type": "MANGA", "authors": ["Makoto Yukimura"], "publisher": "Panini" }
