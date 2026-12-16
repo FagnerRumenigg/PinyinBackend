@@ -252,7 +252,7 @@ Nome que não existe responde `404`.
 
 ### `GET /suggestions`
 
-Lista os valores já salvos em um campo, para escolher em vez de digitar de novo (no máximo 20). `field` é obrigatório: `PUBLISHER`, `AUTHOR` ou `PURCHASE_PLACE`. O parâmetro opcional `query` filtra por parte do valor, ignorando maiúsculas e acentos.
+Lista os valores já salvos em um campo, para escolher em vez de digitar de novo (no máximo 20). `field` é obrigatório: `PUBLISHER`, `EDITION_NAME`, `AUTHOR` ou `PURCHASE_PLACE`. O parâmetro opcional `query` filtra por parte do valor, ignorando maiúsculas e acentos.
 
 ```json
 ["Panini", "Devir"]

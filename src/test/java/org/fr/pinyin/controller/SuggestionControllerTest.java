@@ -46,6 +46,14 @@ class SuggestionControllerTest extends IntegrationTest {
     }
 
     @Test
+    void listsTheEditionsAlreadyUsed() throws Exception {
+        service.register(new CopyRequest("Soul Eater", WorkType.MANGA, List.of(), null, null, null,
+                "Perfect Edition", null, null, null, null, null, null));
+
+        search("EDITION_NAME", "perf").andExpect(jsonPath("$", contains("Perfect Edition")));
+    }
+
+    @Test
     void listsEveryAuthor() throws Exception {
         search("AUTHOR", "")
                 .andExpect(jsonPath("$", hasSize(3)))
