@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import java.awt.Color;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,23 +22,33 @@ import org.fr.pinyin.ImageFixtures;
 import org.fr.pinyin.IntegrationTest;
 import org.fr.pinyin.domain.CoverImage;
 import org.fr.pinyin.dto.CopyRequest;
+import org.fr.pinyin.service.CoverColorBackfill;
 import org.fr.pinyin.service.CopyService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 @AutoConfigureMockMvc
 class CoverControllerTest extends IntegrationTest {
 
+    private static final Color BLUE = new Color(20, 40, 122);
+
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
     private CopyService copies;
+
+    @Autowired
+    private CoverColorBackfill backfill;
+
+    @Autowired
+    private JdbcTemplate jdbc;
 
     @Value("${PINYIN_DATABASE}")
     private Path database;
@@ -79,6 +90,31 @@ class CoverControllerTest extends IntegrationTest {
                         .content("{\"title\": \"Akira 1\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.coverId").value(cover));
+    }
+
+    @Test
+    void showsTheBookWithTheColorOfItsPictureUntilThePictureIsRemoved() throws Exception {
+        int id = register("Berserk");
+        String drawn = color(id);
+
+        send(id, MediaType.IMAGE_PNG, ImageFixtures.picture("png", BLUE, BLUE));
+        assertThat(color(id)).isEqualTo("#14287A");
+        mockMvc.perform(get("/copies").param("query", "Berserk"))
+                .andExpect(jsonPath("$.items[0].fallbackCoverColor").value("#14287A"));
+
+        mockMvc.perform(delete("/copies/{id}/cover", id)).andExpect(status().isNoContent());
+        assertThat(color(id)).isEqualTo(drawn);
+    }
+
+    @Test
+    void colorsAtStartupTheCoversThatWereSavedWithoutColor() throws Exception {
+        int id = register("Monster");
+        send(id, MediaType.IMAGE_PNG, ImageFixtures.picture("png", BLUE, BLUE));
+        jdbc.update("UPDATE edition SET cover_color = NULL");
+
+        backfill.run(null);
+
+        assertThat(color(id)).isEqualTo("#14287A");
     }
 
     @Test
@@ -139,6 +175,11 @@ class CoverControllerTest extends IntegrationTest {
 
     private ResultActions send(int id, MediaType type, byte[] image) throws Exception {
         return mockMvc.perform(put("/copies/{id}/cover", id).contentType(type).content(image));
+    }
+
+    private String color(int id) throws Exception {
+        String copy = mockMvc.perform(get("/copies/{id}", id)).andReturn().getResponse().getContentAsString();
+        return JsonPath.read(copy, "$.fallbackCoverColor");
     }
 
     private String coverId(int id) throws Exception {

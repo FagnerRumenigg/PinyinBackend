@@ -1,9 +1,34 @@
 package org.fr.pinyin;
 
-/** Only the signatures of the formats, which is what the application looks at. */
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import javax.imageio.ImageIO;
+
+/** Most are only the signatures of the formats, which is what validation looks at. */
 public final class ImageFixtures {
 
     private ImageFixtures() {
+    }
+
+    /** A real picture: a frame of one color with a smaller rectangle of another in the middle. */
+    public static byte[] picture(String format, Color background, Color drawing) {
+        BufferedImage image = new BufferedImage(400, 600, BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics = image.createGraphics();
+        graphics.setColor(background);
+        graphics.fillRect(0, 0, 400, 600);
+        graphics.setColor(drawing);
+        graphics.fillRect(100, 150, 200, 300);
+        graphics.dispose();
+        try (ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+            ImageIO.write(image, format, bytes);
+            return bytes.toByteArray();
+        } catch (IOException impossible) {
+            throw new UncheckedIOException(impossible);
+        }
     }
 
     public static byte[] jpeg() {
