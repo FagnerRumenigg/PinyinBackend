@@ -23,8 +23,6 @@ public class EditionMapper {
         entity.setId(edition.getId());
         entity.setWork(workMapper.toEntity(edition.getWork()));
         entity.setPublisher(details.publisher());
-        entity.setLanguage(details.language());
-        entity.setFormat(details.format());
         entity.setIsbn(details.isbn() == null ? null : details.isbn().value());
         entity.setSeries(details.series());
         entity.setSearchSeries(SearchText.normalize(details.series()));
@@ -47,8 +45,6 @@ public class EditionMapper {
         Isbn isbn = entity.getIsbn() == null ? null : new Isbn(entity.getIsbn());
         return new EditionDetails(
                 entity.getPublisher(),
-                entity.getLanguage(),
-                entity.getFormat(),
                 isbn,
                 entity.getSeries(),
                 new Volume(entity.getVolume()));

@@ -270,8 +270,8 @@ class CollectionControllerTest extends IntegrationTest {
     }
 
     private Integer register(String title, String author, List<Integer> collectionIds) {
-        return copies.register(new CopyRequest(title, null, List.of(author), null, null, null, null, null,
-                null, null, null, collectionIds, null, null, null)).id();
+        return copies.register(new CopyRequest(title, null, List.of(author), null, null, null,
+                null, null, null, collectionIds, null, null)).id();
     }
 
     private Integer create(String name) throws Exception {

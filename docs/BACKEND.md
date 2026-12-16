@@ -57,7 +57,7 @@ O executável desktop inicia o back-end, espera o sinal de prontidão e disponib
 
 - **Obra → edição → exemplar.** Um cadastro apenas com título cria o mínimo necessário para representar a cópia e sua edição de dados incompletos. O mesmo ISBN normalizado ajuda a identificar uma edição. Título igual gera no máximo uma sugestão de correspondência. Cópias da mesma edição são permitidas.
 - **Volume.** Três situações, como na tela de edição: não informado, único ou numerado. Proposta de representação: inteiro positivo para numerado, zero para único e nulo para não informado.
-- **Dados do exemplar.** Só o título é obrigatório. Opcionais: autores (um ou mais), tipo (livro, HQ ou mangá), editora, idioma, formato, ISBN, série, volume, capa, coleções, data de aquisição e observações.
+- **Dados do exemplar.** Só o título é obrigatório. Opcionais: autores (um ou mais), tipo (livro, HQ ou mangá), editora, ISBN, série, volume, capa, coleções, dados da compra (data, local e preço) e observações.
 - **Correção.** Distinguir corrigir os dados compartilhados de uma obra ou edição de vincular uma cópia a outra edição. Informar as outras cópias afetadas antes da confirmação.
 - **Coleções.** Nome obrigatório e descrição opcional; pode ficar vazia. Associação entre coleção e exemplar sem duplicidade. Retirar um exemplar da coleção não o remove do acervo. Série é agrupamento editorial.
 - **Empréstimos.** Uma cópia pode ter um empréstimo ativo. Garantir isso no banco com índice único parcial por exemplar para linhas ainda ativas. Campos: destinatário (obrigatório), data do empréstimo, previsão de devolução (opcional) e observação. A situação do empréstimo aberto é derivada da previsão: **No prazo**, **Em atraso** ou **Sem prazo**. A devolução registra data (obrigatória) e observação. Um empréstimo encerrado fica como **Devolvido** ou **Sem devolução**. Para dar saída a uma cópia emprestada, encerrar o empréstimo com o desfecho real e gravar a remoção na mesma transação.
@@ -102,7 +102,6 @@ Ideias mantidas para mais tarde, ainda sem tela:
 
 - **Estantes.** Um exemplar tem no máximo uma localização. Validar que a prateleira de destino existe e permanece após a edição das dimensões. Mover em lote, reordenar e reduzir com remanejamento são operações atômicas. Excluir uma estante limpa as localizações e mantém as cópias no acervo.
 - **Cadastro por foto.** OCR local (Tesseract, ou Tess4J se justificar) sobre recortes de lombadas, com revisão manual antes de salvar.
-- **Campos Estado, Localização e Preço** no exemplar.
 - **Ordenação manual** dentro de uma coleção.
 
 ## Referências

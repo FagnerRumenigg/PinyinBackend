@@ -32,6 +32,28 @@ public class Work {
         this.authors.addAll(authors);
     }
 
+    /** Credits the new name where the old one was, once only, ignoring case and accents. */
+    public void renameAuthor(String from, String to) {
+        List<String> renamed = new ArrayList<>();
+        for (String author : authors) {
+            String name = isSame(author, from) ? to : author;
+            if (renamed.stream().noneMatch(credited -> isSame(credited, name))) {
+                renamed.add(name);
+            } else if (isSame(name, to)) {
+                renamed.replaceAll(credited -> isSame(credited, to) ? to : credited);
+            }
+        }
+        creditTo(renamed);
+    }
+
+    public void dropAuthor(String name) {
+        authors.removeIf(author -> isSame(author, name));
+    }
+
+    private static boolean isSame(String first, String second) {
+        return SearchText.normalize(first).equals(SearchText.normalize(second));
+    }
+
     public Integer getId() {
         return id;
     }

@@ -1,11 +1,13 @@
 package org.fr.pinyin.repository;
 
+import java.util.Collection;
 import java.util.Optional;
 import org.fr.pinyin.domain.RemovalReason;
 import org.fr.pinyin.entity.CopyRemovalEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -34,4 +36,8 @@ public interface CopyRemovalRepository extends JpaRepository<CopyRemovalEntity, 
             """)
     Page<CopyRemovalEntity> searchOpen(
             @Param("titlePattern") String titlePattern, @Param("reason") RemovalReason reason, Pageable pageable);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from CopyRemovalEntity removal where removal.copy.id in :copyIds")
+    void deleteOfCopies(@Param("copyIds") Collection<Integer> copyIds);
 }

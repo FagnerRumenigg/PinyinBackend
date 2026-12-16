@@ -39,8 +39,7 @@ public class CopyDtoMapper {
         edition.describe(toDetails(request));
         copy.recordAcquisition(request.acquiredOn());
         copy.annotate(request.notes());
-        copy.assess(request.condition());
-        copy.keepAt(request.location());
+        copy.boughtAt(request.purchasePlace());
         copy.recordPrice(request.price());
     }
 
@@ -55,8 +54,6 @@ public class CopyDtoMapper {
                 work.getType(),
                 work.getAuthors(),
                 details.publisher(),
-                details.language(),
-                details.format(),
                 isbnValue(details),
                 details.series(),
                 details.volume().number(),
@@ -68,8 +65,7 @@ public class CopyDtoMapper {
                 removal,
                 loan,
                 collections,
-                copy.getCondition(),
-                copy.getLocation(),
+                copy.getPurchasePlace(),
                 copy.getPrice());
     }
 
@@ -129,9 +125,7 @@ public class CopyDtoMapper {
                 details.series(),
                 work.getAuthors(),
                 work.getType(),
-                details.publisher(),
-                details.language(),
-                details.format());
+                details.publisher());
     }
 
     private String isbnValue(EditionDetails details) {
@@ -142,8 +136,6 @@ public class CopyDtoMapper {
         Isbn isbn = request.isbn() == null ? null : new Isbn(request.isbn());
         return new EditionDetails(
                 request.publisher(),
-                request.language(),
-                request.format(),
                 isbn,
                 request.series(),
                 new Volume(request.volume()));

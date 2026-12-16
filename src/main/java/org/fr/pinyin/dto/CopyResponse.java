@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
-import org.fr.pinyin.domain.CopyCondition;
 import org.fr.pinyin.domain.WorkType;
 
 /**
@@ -18,8 +17,6 @@ public record CopyResponse(
         WorkType type,
         List<String> authors,
         String publisher,
-        String language,
-        String format,
         String isbn,
         String series,
         Integer volume,
@@ -31,7 +28,6 @@ public record CopyResponse(
         RemovalResponse removal,
         LoanResponse loan,
         List<CollectionNameResponse> collections,
-        CopyCondition condition,
-        String location,
+        String purchasePlace,
         BigDecimal price) {
 }

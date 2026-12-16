@@ -9,8 +9,8 @@ import org.fr.pinyin.domain.SeriesVolumes;
 import org.fr.pinyin.domain.WorkType;
 
 /**
- * What the volumes of a series share. What changes from one to another, as the ISBN, the price or the
- * condition, is informed later, on each copy.
+ * What the volumes of a series share. What changes from one to another, as the ISBN or what was paid,
+ * is informed later, on each copy.
  *
  * @param series  when blank, the title names the series
  * @param volumes how many volumes the series has, registered from the first
@@ -25,8 +25,6 @@ public record SeriesRegistrationRequest(
         WorkType type,
         List<@NotBlank(message = "O nome do autor não pode ficar em branco.") String> authors,
         String publisher,
-        String language,
-        String format,
         List<@NotNull(message = "Coleção inválida.") Integer> collectionIds) {
 
     public String seriesName() {
@@ -35,7 +33,7 @@ public record SeriesRegistrationRequest(
 
     /** The registration of one of the volumes. */
     public CopyRequest toCopy(int volume) {
-        return new CopyRequest(title, type, authors, publisher, language, format, null, seriesName(), volume,
-                null, null, collectionIds, null, null, null);
+        return new CopyRequest(title, type, authors, publisher, null, seriesName(), volume,
+                null, null, collectionIds, null, null);
     }
 }

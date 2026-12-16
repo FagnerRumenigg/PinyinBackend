@@ -1,6 +1,7 @@
 package org.fr.pinyin.repository;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -10,6 +11,7 @@ import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -19,6 +21,9 @@ public interface LoanRepository extends JpaRepository<LoanEntity, Integer> {
     Optional<LoanEntity> findByCopyIdAndClosedOnIsNull(Integer copyId);
 
     boolean existsByCopyIdAndClosedOnIsNull(Integer copyId);
+
+    @Query("select loan from LoanEntity loan where loan.searchRecipient = :name order by loan.id")
+    List<LoanEntity> findBySearchRecipient(@Param("name") String searchRecipient);
 
     /** The closest expected dates come first, and the loans without one come last. */
     @Query(value = """
@@ -85,4 +90,8 @@ public interface LoanRepository extends JpaRepository<LoanEntity, Integer> {
             where loan.closedOn is null and loan.copy.id in :copyIds
             """)
     Set<Integer> findLentAmong(@Param("copyIds") List<Integer> copyIds);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from LoanEntity loan where loan.copy.id in :copyIds")
+    void deleteOfCopies(@Param("copyIds") Collection<Integer> copyIds);
 }

@@ -11,6 +11,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /** The pictures of the covers, kept in the "covers" folder beside the database. */
 @Repository
@@ -51,8 +53,18 @@ public class CoverFiles {
         }
     }
 
+    /** The picture goes only when the database no longer points to it. */
+    public void deleteAfterCommit(String name) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                delete(name);
+            }
+        });
+    }
+
     /** A picture that cannot be removed only takes up space. */
-    public void delete(String name) {
+    private void delete(String name) {
         try {
             Files.deleteIfExists(directory.resolve(name));
         } catch (IOException failure) {

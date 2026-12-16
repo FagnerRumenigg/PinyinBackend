@@ -1,6 +1,7 @@
 package org.fr.pinyin.service;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -184,13 +185,22 @@ public class ShelfService {
         for (Integer copyId : request.copyIds()) {
             placements.findById(copyId)
                     .filter(placement -> placement.getRow().getShelf().getId().equals(id))
-                    .ifPresent(placement -> {
-                        leavePile(placement);
-                        placements.delete(placement);
-                    });
+                    .ifPresent(this::takeOff);
         }
         placements.flush();
         return describe(shelf);
+    }
+
+    /** Takes the copies off whatever shelf they are on, as when they are deleted. */
+    @Transactional
+    public void takeOffShelves(Collection<Integer> copyIds) {
+        copyIds.forEach(copyId -> placements.findById(copyId).ifPresent(this::takeOff));
+        placements.flush();
+    }
+
+    private void takeOff(ShelfCopyEntity placement) {
+        leavePile(placement);
+        placements.delete(placement);
     }
 
     /**
