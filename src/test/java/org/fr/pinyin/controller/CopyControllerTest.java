@@ -2,7 +2,9 @@ package org.fr.pinyin.controller;
 
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.matchesPattern;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -50,6 +52,39 @@ class CopyControllerTest extends IntegrationTest {
                 .andExpect(jsonPath("$.isbn").value("9788595084742"))
                 .andExpect(jsonPath("$.volume").value(0))
                 .andExpect(jsonPath("$.acquiredOn").value("2026-11-20"));
+    }
+
+    @Test
+    void keepsTheStateThePlaceAndThePriceOfTheCopy() throws Exception {
+        String created = register("""
+                {"title": "Akira", "condition": "VERY_GOOD", "location": " Caixa no armário ", "price": 39.9}
+                """)
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getHeader("Location");
+
+        mockMvc.perform(get(created))
+                .andExpect(jsonPath("$.condition").value("VERY_GOOD"))
+                .andExpect(jsonPath("$.location").value("Caixa no armário"))
+                .andExpect(jsonPath("$.price").value(39.9));
+
+        mockMvc.perform(put(created).contentType(MediaType.APPLICATION_JSON).content("{\"title\": \"Akira\"}"))
+                .andExpect(jsonPath("$.condition").isEmpty())
+                .andExpect(jsonPath("$.location").isEmpty())
+                .andExpect(jsonPath("$.price").isEmpty());
+    }
+
+    @Test
+    void refusesAPriceThatIsNegativeOrHasMoreThanCents() throws Exception {
+        register("""
+                {"title": "Duna", "price": -1}
+                """)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value("price"));
+        register("""
+                {"title": "Duna", "price": 1.999}
+                """)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value("price"));
     }
 
     @Test

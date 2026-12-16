@@ -134,7 +134,7 @@ class CoverControllerTest extends IntegrationTest {
 
     private int register(String title) {
         return copies.register(new CopyRequest(
-                title, null, List.of(), null, null, null, null, null, null, null, null, null)).id();
+                title, null, List.of(), null, null, null, null, null, null, null, null, null, null, null, null)).id();
     }
 
     private ResultActions send(int id, MediaType type, byte[] image) throws Exception {

@@ -1,5 +1,6 @@
 package org.fr.pinyin.domain;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
@@ -13,6 +14,9 @@ public class Copy {
     private final Instant createdAt;
     private LocalDate acquiredOn;
     private String notes;
+    private CopyCondition condition;
+    private String location;
+    private BigDecimal price;
 
     public Copy(Edition edition, Instant createdAt) {
         this(null, edition, createdAt);
@@ -30,6 +34,35 @@ public class Copy {
 
     public void annotate(String notes) {
         this.notes = notes;
+    }
+
+    public void assess(CopyCondition condition) {
+        this.condition = condition;
+    }
+
+    /** Where the copy is, when the shelves do not tell. */
+    public void keepAt(String location) {
+        this.location = location;
+    }
+
+    /** What was paid for the copy. */
+    public void recordPrice(BigDecimal price) {
+        if (price != null && price.signum() < 0) {
+            throw new IllegalArgumentException("O preço não pode ser negativo.");
+        }
+        this.price = price;
+    }
+
+    public CopyCondition getCondition() {
+        return condition;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public BigDecimal getPrice() {
+        return price;
     }
 
     public Integer getId() {

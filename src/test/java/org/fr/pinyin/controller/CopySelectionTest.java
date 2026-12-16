@@ -79,6 +79,6 @@ class CopySelectionTest extends IntegrationTest {
 
     private int register(String title, List<String> authors, String series, Integer volume) {
         return copies.register(new CopyRequest(title, WorkType.BOOK, authors, null, null, null, null,
-                series, volume, null, null, null)).id();
+                series, volume, null, null, null, null, null, null)).id();
     }
 }
