@@ -1,6 +1,7 @@
 package org.fr.pinyin.repository;
 
 import java.util.List;
+import java.util.Set;
 import org.fr.pinyin.entity.CopyEntity;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
@@ -118,6 +119,14 @@ public interface CopyRepository extends JpaRepository<CopyEntity, Integer> {
 
     @Query("select new org.fr.pinyin.repository.AuthorCredit(work.id, author) from WorkEntity work join work.authors author")
     List<AuthorCredit> findAuthorCredits();
+
+    /** The volumes of a series that are in the collection, up to the last one asked for. */
+    @Query("""
+            select copy.edition.volume from CopyEntity copy
+            where copy.edition.searchSeries = :series and copy.edition.volume between 1 and :last
+                and
+            """ + IN_COLLECTION)
+    Set<Integer> findVolumesOfSeries(@Param("series") String series, @Param("last") int last);
 
     /** One copy per series, the last one registered, in alphabetical order of series. */
     @Query("""

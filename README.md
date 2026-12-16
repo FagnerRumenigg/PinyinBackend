@@ -172,6 +172,22 @@ Nas respostas dos exemplares, `coverId` é `null` quando não há capa e muda qu
 
 As imagens ficam na pasta `covers`, ao lado do arquivo do banco. A cópia de segurança do banco não as inclui.
 
+### `POST /series/copies`
+
+Cadastra de uma vez os volumes de uma série, numerados de 1 a `volumes` (no máximo 200), todos com os mesmos dados e o mesmo tom de capa. `title` e `volumes` são obrigatórios; sem `series`, o título dá nome à série. Os demais campos são os de `POST /copies`, sem `isbn` e `volume`, que mudam a cada exemplar.
+
+```json
+{ "title": "Vinland Saga", "volumes": 27, "type": "MANGA", "authors": ["Makoto Yukimura"], "publisher": "Panini" }
+```
+
+Os volumes que a série já tem no acervo não são cadastrados de novo. A resposta (`201`) diz o que foi feito:
+
+```json
+{ "registered": 24, "skippedVolumes": [1, 2, 3] }
+```
+
+Responde `400` sem título, sem `volumes`, com mais de 200 ou com uma coleção que não existe; nesse caso nada é cadastrado.
+
 ### `GET /series`
 
 Lista as séries salvas, em ordem alfabética (no máximo 20). O parâmetro opcional `query` filtra por parte do nome, ignorando maiúsculas e acentos.
