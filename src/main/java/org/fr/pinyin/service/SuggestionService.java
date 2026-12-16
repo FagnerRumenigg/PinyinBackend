@@ -41,6 +41,7 @@ public class SuggestionService {
             case LANGUAGE -> repository.findLanguages();
             case FORMAT -> repository.findFormats();
             case AUTHOR -> repository.findAuthors();
+            case LOCATION -> repository.findLocations();
         };
     }
 }

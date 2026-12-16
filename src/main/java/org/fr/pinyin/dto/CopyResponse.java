@@ -1,8 +1,10 @@
 package org.fr.pinyin.dto;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import org.fr.pinyin.domain.CopyCondition;
 import org.fr.pinyin.domain.WorkType;
 
 /**
@@ -28,5 +30,8 @@ public record CopyResponse(
         Instant createdAt,
         RemovalResponse removal,
         LoanResponse loan,
-        List<CollectionNameResponse> collections) {
+        List<CollectionNameResponse> collections,
+        CopyCondition condition,
+        String location,
+        BigDecimal price) {
 }

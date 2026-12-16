@@ -39,6 +39,9 @@ public class CopyDtoMapper {
         edition.describe(toDetails(request));
         copy.recordAcquisition(request.acquiredOn());
         copy.annotate(request.notes());
+        copy.assess(request.condition());
+        copy.keepAt(request.location());
+        copy.recordPrice(request.price());
     }
 
     public CopyResponse toResponse(Copy copy, RemovalResponse removal, LoanResponse loan,
@@ -64,7 +67,10 @@ public class CopyDtoMapper {
                 copy.getCreatedAt(),
                 removal,
                 loan,
-                collections);
+                collections,
+                copy.getCondition(),
+                copy.getLocation(),
+                copy.getPrice());
     }
 
     public CopySummaryResponse toSummary(Copy copy) {

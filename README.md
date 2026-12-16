@@ -63,11 +63,17 @@ Cadastra um exemplar. Só `title` é obrigatório.
   "volume": 0,
   "acquiredOn": "2026-11-20",
   "notes": "Presente",
-  "collectionIds": [1]
+  "collectionIds": [1],
+  "condition": "VERY_GOOD",
+  "location": "Caixa no armário",
+  "price": 39.90
 }
 ```
 
 - `type`: `BOOK`, `COMIC` ou `MANGA`.
+- `condition`: `NEW`, `VERY_GOOD`, `GOOD`, `FAIR` ou `DAMAGED`.
+- `location`: texto livre, para onde o exemplar está quando a estante não diz.
+- `price`: o que foi pago, sem negativo e com até duas casas.
 - `volume`: ausente = não informado, `0` = único, `1` em diante = numerado.
 - `collectionIds`: coleções em que o exemplar fica. Ausente, não altera as coleções; `[]` retira de todas.
 
@@ -189,7 +195,7 @@ Sem séries correspondentes, responde `200` com uma lista vazia.
 
 ### `GET /suggestions`
 
-Lista os valores já salvos em um campo, para escolher em vez de digitar de novo (no máximo 20). `field` é obrigatório: `PUBLISHER`, `LANGUAGE`, `FORMAT` ou `AUTHOR`. O parâmetro opcional `query` filtra por parte do valor, ignorando maiúsculas e acentos.
+Lista os valores já salvos em um campo, para escolher em vez de digitar de novo (no máximo 20). `field` é obrigatório: `PUBLISHER`, `LANGUAGE`, `FORMAT`, `AUTHOR` ou `LOCATION`. O parâmetro opcional `query` filtra por parte do valor, ignorando maiúsculas e acentos.
 
 ```json
 ["Panini", "Devir"]

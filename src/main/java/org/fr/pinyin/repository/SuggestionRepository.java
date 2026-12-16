@@ -33,6 +33,13 @@ public interface SuggestionRepository extends Repository<CopyEntity, Integer> {
     List<String> findFormats();
 
     @Query("""
+            select copy.location from CopyEntity copy
+            where copy.location is not null
+            order by copy.id desc
+            """)
+    List<String> findLocations();
+
+    @Query("""
             select author from CopyEntity copy
             join copy.edition.work.authors author
             order by copy.id desc

@@ -2,6 +2,8 @@ package org.fr.pinyin.entity;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -11,6 +13,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.time.LocalDate;
+import org.fr.pinyin.domain.CopyCondition;
 
 @Entity
 @Table(name = "copy")
@@ -27,6 +30,13 @@ public class CopyEntity {
     private LocalDate acquiredOn;
 
     private String notes;
+
+    @Enumerated(EnumType.STRING)
+    private CopyCondition condition;
+
+    private String location;
+
+    private Integer priceCents;
 
     private Instant createdAt;
 
@@ -60,6 +70,30 @@ public class CopyEntity {
 
     public void setNotes(String notes) {
         this.notes = notes;
+    }
+
+    public CopyCondition getCondition() {
+        return condition;
+    }
+
+    public void setCondition(CopyCondition condition) {
+        this.condition = condition;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public Integer getPriceCents() {
+        return priceCents;
+    }
+
+    public void setPriceCents(Integer priceCents) {
+        this.priceCents = priceCents;
     }
 
     public Instant getCreatedAt() {

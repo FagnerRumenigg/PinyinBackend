@@ -5,5 +5,6 @@ public enum SuggestionField {
     PUBLISHER,
     LANGUAGE,
     FORMAT,
-    AUTHOR
+    AUTHOR,
+    LOCATION
 }
