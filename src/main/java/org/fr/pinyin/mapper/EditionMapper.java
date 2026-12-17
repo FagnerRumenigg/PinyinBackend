@@ -29,6 +29,7 @@ public class EditionMapper {
         entity.setEditionName(details.editionName());
         entity.setSearchEditionName(SearchText.normalize(details.editionName()));
         entity.setVolume(details.volume().number());
+        entity.setPages(details.pages());
         entity.setCoverPath(edition.getCoverPath());
         entity.setFallbackCoverColor(edition.getFallbackCoverColor());
         entity.setCoverColor(edition.getCoverColor());
@@ -50,6 +51,7 @@ public class EditionMapper {
                 isbn,
                 entity.getSeries(),
                 entity.getEditionName(),
-                new Volume(entity.getVolume()));
+                new Volume(entity.getVolume()),
+                entity.getPages());
     }
 }
