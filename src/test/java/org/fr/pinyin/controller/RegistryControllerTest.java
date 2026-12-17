@@ -196,7 +196,7 @@ class RegistryControllerTest extends IntegrationTest {
 
     private int register(String title, String series, Integer volume, String publisher, String... authors) {
         return copies.register(new CopyRequest(title, null, List.of(authors), publisher, null, series, null, volume,
-                null, null, null, null, null)).id();
+                null, null, null, null, null, null)).id();
     }
 
     private void lend(int copy, String person) throws Exception {

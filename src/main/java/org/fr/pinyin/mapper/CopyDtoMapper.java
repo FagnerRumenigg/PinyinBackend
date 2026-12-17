@@ -67,7 +67,8 @@ public class CopyDtoMapper {
                 loan,
                 collections,
                 copy.getPurchasePlace(),
-                copy.getPrice());
+                copy.getPrice(),
+                details.pages());
     }
 
     public CopySummaryResponse toSummary(Copy copy) {
@@ -144,6 +145,7 @@ public class CopyDtoMapper {
                 isbn,
                 request.series(),
                 request.editionName(),
-                new Volume(request.volume()));
+                new Volume(request.volume()),
+                request.pages());
     }
 }

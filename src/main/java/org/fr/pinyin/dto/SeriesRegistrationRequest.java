@@ -41,6 +41,6 @@ public record SeriesRegistrationRequest(
     /** The registration of one of the volumes. */
     public CopyRequest toCopy(int volume) {
         return new CopyRequest(title, type, authors, publisher, null, seriesName(), editionName, volume,
-                null, null, collectionIds, null, null);
+                null, null, collectionIds, null, null, null);
     }
 }

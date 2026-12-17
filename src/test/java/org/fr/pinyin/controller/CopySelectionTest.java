@@ -71,7 +71,7 @@ class CopySelectionTest extends IntegrationTest {
     @Test
     void countsAndIdentifiesEachEditionOfASeriesOnItsOwn() throws Exception {
         int illustrated = copies.register(new CopyRequest("As Duas Torres", WorkType.BOOK, List.of(), null, null,
-                "O Senhor dos Anéis", "Ilustrada", 2, null, null, null, null, null)).id();
+                "O Senhor dos Anéis", "Ilustrada", 2, null, null, null, null, null, null)).id();
 
         mockMvc.perform(get("/copies/selection"))
                 .andExpect(jsonPath("$.series[*].name",
@@ -93,6 +93,6 @@ class CopySelectionTest extends IntegrationTest {
 
     private int register(String title, List<String> authors, String series, Integer volume) {
         return copies.register(new CopyRequest(title, WorkType.BOOK, authors, null, null,
-                series, null, volume, null, null, null, null, null)).id();
+                series, null, volume, null, null, null, null, null, null)).id();
     }
 }

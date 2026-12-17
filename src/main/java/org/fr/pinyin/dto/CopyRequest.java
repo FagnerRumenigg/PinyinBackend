@@ -4,6 +4,7 @@ import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -32,7 +33,8 @@ public record CopyRequest(
         String purchasePlace,
         @PositiveOrZero(message = "O preço não pode ser negativo.")
         @Digits(integer = 7, fraction = 2, message = "Informe o preço com até duas casas depois da vírgula.")
-        BigDecimal price) {
+        BigDecimal price,
+        @Positive(message = "O número de páginas deve ser maior que zero.") Integer pages) {
 
     public CopyRequest {
         authors = authors == null ? List.of() : authors;

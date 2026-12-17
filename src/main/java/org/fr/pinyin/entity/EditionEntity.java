@@ -36,6 +36,8 @@ public class EditionEntity {
 
     private Integer volume;
 
+    private Integer pages;
+
     private String coverPath;
 
     private String fallbackCoverColor;
@@ -88,6 +90,14 @@ public class EditionEntity {
 
     public void setVolume(Integer volume) {
         this.volume = volume;
+    }
+
+    public Integer getPages() {
+        return pages;
+    }
+
+    public void setPages(Integer pages) {
+        this.pages = pages;
     }
 
     public String getCoverPath() {

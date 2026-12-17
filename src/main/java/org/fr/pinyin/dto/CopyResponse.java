@@ -30,5 +30,6 @@ public record CopyResponse(
         LoanResponse loan,
         List<CollectionNameResponse> collections,
         String purchasePlace,
-        BigDecimal price) {
+        BigDecimal price,
+        Integer pages) {
 }

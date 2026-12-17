@@ -153,7 +153,7 @@ class SeriesControllerTest extends IntegrationTest {
     }
 
     private void register(String title, String series, String publisher, String author) {
-        service.register(new CopyRequest(title, WorkType.COMIC, List.of(author), publisher, null, series, null, null, null, null, null, null, null));
+        service.register(new CopyRequest(title, WorkType.COMIC, List.of(author), publisher, null, series, null, null, null, null, null, null, null, null));
     }
 
     private ResultActions search(String query) throws Exception {

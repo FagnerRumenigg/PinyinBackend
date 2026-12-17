@@ -117,6 +117,7 @@ public class SeriesRegistryService {
                 ? details.editionName()
                 : after.editionName();
         volume.getEdition().describe(
-                new EditionDetails(publisher, details.isbn(), series, editionName, details.volume()));
+                new EditionDetails(publisher, details.isbn(), series, editionName, details.volume(),
+                        details.pages()));
     }
 }

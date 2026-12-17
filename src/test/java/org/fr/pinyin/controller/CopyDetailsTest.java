@@ -49,7 +49,7 @@ class CopyDetailsTest extends IntegrationTest {
     void registerACopy() {
         existing = service.register(new CopyRequest("Uzumaky", WorkType.BOOK, List.of("Ito", "Outro"),
                 "Devir", "9788595084742", "Série antiga", null, 1,
-                LocalDate.of(2026, 11, 20), "Presente", null, null, null));
+                LocalDate.of(2026, 11, 20), "Presente", null, null, null, null));
         synchronizeWithDatabase();
     }
 
@@ -60,6 +60,32 @@ class CopyDetailsTest extends IntegrationTest {
                 .andExpect(jsonPath("$.title").value("Uzumaky"))
                 .andExpect(jsonPath("$.authors", contains("Ito", "Outro")))
                 .andExpect(jsonPath("$.notes").value("Presente"));
+    }
+
+    @Test
+    void storesAndShowsHowManyPagesTheVolumeHas() throws Exception {
+        update(existing.id(), """
+                {"title": "Uzumaki", "pages": 224}
+                """)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pages").value(224));
+        synchronizeWithDatabase();
+
+        find(existing.id()).andExpect(jsonPath("$.pages").value(224));
+    }
+
+    @Test
+    void leavesThePagesEmptyUntilTheyAreInformed() throws Exception {
+        find(existing.id()).andExpect(jsonPath("$.pages").doesNotExist());
+    }
+
+    @Test
+    void rejectsPagesThatAreNotPositive() throws Exception {
+        update(existing.id(), """
+                {"title": "Uzumaki", "pages": 0}
+                """)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value("pages"));
     }
 
     @Test
