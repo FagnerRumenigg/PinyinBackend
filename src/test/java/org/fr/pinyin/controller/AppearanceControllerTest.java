@@ -31,8 +31,8 @@ class AppearanceControllerTest extends IntegrationTest {
                 .andExpect(jsonPath("$.look").value("lavender"))
                 .andExpect(jsonPath("$.theme").value("system"))
                 .andExpect(jsonPath("$.buttonStyle").value("text"))
-                .andExpect(jsonPath("$.titleFont").value("source-serif-4"))
-                .andExpect(jsonPath("$.bodyFont").value("source-serif-4"))
+                .andExpect(jsonPath("$.titleFont").value("arial"))
+                .andExpect(jsonPath("$.bodyFont").value("arial"))
                 .andExpect(jsonPath("$.stillAnimations", empty()))
                 .andExpect(jsonPath("$.colors.light").isEmpty())
                 .andExpect(jsonPath("$.colors.dark").isEmpty());

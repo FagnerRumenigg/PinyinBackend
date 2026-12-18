@@ -25,7 +25,7 @@ public record Appearance(
 
     private static final String STANDARD_LOOK = "lavender";
 
-    private static final String STANDARD_FONT = "source-serif-4";
+    private static final String STANDARD_FONT = "arial";
 
     public Appearance {
         look = Require.text(look, "O estilo é obrigatório.");
