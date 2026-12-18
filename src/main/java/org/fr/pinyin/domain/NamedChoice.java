@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.Optional;
 
-/** An option of the appearance that travels as a short lowercase name, such as "sidebar-text". */
+/** An option of the appearance that travels as a short lowercase name, such as "masthead-text". */
 public interface NamedChoice {
 
     /** Provided by every enum. */

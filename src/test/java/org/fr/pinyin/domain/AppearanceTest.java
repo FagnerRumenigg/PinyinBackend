@@ -10,15 +10,15 @@ import org.junit.jupiter.api.Test;
 class AppearanceTest {
 
     private static Appearance withColors(Map<ColorScheme, Map<ColorToken, String>> colors) {
-        return new Appearance("wood", ThemePreference.DARK, ButtonStyle.ICONS, "source-serif-4", "inter",
+        return new Appearance("lavender", ThemePreference.DARK, ButtonStyle.ICONS, "source-serif-4", "inter",
                 EnumSet.of(Animation.ARRIVAL), colors);
     }
 
     @Test
-    void startsWithTheWoodStyleFollowingTheSystemAndNoChangedColor() {
+    void startsWithTheLavenderStyleFollowingTheSystemAndNoChangedColor() {
         Appearance standard = Appearance.standard();
 
-        assertThat(standard.look()).isEqualTo("wood");
+        assertThat(standard.look()).isEqualTo("lavender");
         assertThat(standard.theme()).isEqualTo(ThemePreference.SYSTEM);
         assertThat(standard.buttonStyle()).isEqualTo(ButtonStyle.TEXT);
         assertThat(standard.stillAnimations()).isEmpty();
@@ -56,13 +56,13 @@ class AppearanceTest {
     void refusesABlankStyleOrFont() {
         assertThatThrownBy(() -> new Appearance(" ", ThemePreference.SYSTEM, ButtonStyle.TEXT, "a", "b",
                 EnumSet.noneOf(Animation.class), Map.of())).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new Appearance("wood", ThemePreference.SYSTEM, ButtonStyle.TEXT, "", "b",
+        assertThatThrownBy(() -> new Appearance("lavender", ThemePreference.SYSTEM, ButtonStyle.TEXT, "", "b",
                 EnumSet.noneOf(Animation.class), Map.of())).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void namesTheChoicesInLowercaseWithHyphens() {
-        assertThat(ColorToken.SIDEBAR_CURRENT_TEXT.value()).isEqualTo("sidebar-current-text");
+        assertThat(ColorToken.MASTHEAD_CURRENT_TEXT.value()).isEqualTo("masthead-current-text");
         assertThat(ThemePreference.SYSTEM.value()).isEqualTo("system");
     }
 }

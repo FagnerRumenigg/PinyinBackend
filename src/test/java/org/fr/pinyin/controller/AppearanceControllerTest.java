@@ -28,7 +28,7 @@ class AppearanceControllerTest extends IntegrationTest {
     void startsWithTheStandardLook() throws Exception {
         mockMvc.perform(get("/appearance"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.look").value("wood"))
+                .andExpect(jsonPath("$.look").value("lavender"))
                 .andExpect(jsonPath("$.theme").value("system"))
                 .andExpect(jsonPath("$.buttonStyle").value("text"))
                 .andExpect(jsonPath("$.titleFont").value("source-serif-4"))
@@ -41,7 +41,7 @@ class AppearanceControllerTest extends IntegrationTest {
     @Test
     void keepsWhatWasSaved() throws Exception {
         save(body("painted", "dark", "icons", "inter", "\"arrival\",\"opening\"",
-                "{\"light\":{\"primary\":\"#a1b2c3\",\"sidebar-text\":\"#FFFFFF\"},\"dark\":{\"text\":\"#010203\"}}"))
+                "{\"light\":{\"primary\":\"#a1b2c3\",\"masthead-text\":\"#FFFFFF\"},\"dark\":{\"text\":\"#010203\"}}"))
                 .andExpect(status().isOk());
 
         mockMvc.perform(get("/appearance"))
@@ -52,15 +52,15 @@ class AppearanceControllerTest extends IntegrationTest {
                 .andExpect(jsonPath("$.bodyFont").value("inter"))
                 .andExpect(jsonPath("$.stillAnimations", contains("arrival", "opening")))
                 .andExpect(jsonPath("$.colors.light.primary").value("#A1B2C3"))
-                .andExpect(jsonPath("$.colors.light.sidebar-text").value("#FFFFFF"))
+                .andExpect(jsonPath("$.colors.light.masthead-text").value("#FFFFFF"))
                 .andExpect(jsonPath("$.colors.dark.text").value("#010203"));
     }
 
     @Test
     void replacesTheLookSavedBeforeColorsIncluded() throws Exception {
-        save(body("wood", "light", "text", "inter", "\"screens\"", "{\"light\":{\"primary\":\"#111111\"}}"));
+        save(body("lavender", "light", "text", "inter", "\"screens\"", "{\"light\":{\"primary\":\"#111111\"}}"));
 
-        save(body("wood", "system", "text", "inter", "", "{\"dark\":{\"accent\":\"#222222\"}}"))
+        save(body("lavender", "system", "text", "inter", "", "{\"dark\":{\"accent\":\"#222222\"}}"))
                 .andExpect(jsonPath("$.stillAnimations", empty()));
 
         mockMvc.perform(get("/appearance"))
@@ -76,45 +76,45 @@ class AppearanceControllerTest extends IntegrationTest {
 
         mockMvc.perform(delete("/appearance"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.look").value("wood"));
+                .andExpect(jsonPath("$.look").value("lavender"));
 
         mockMvc.perform(get("/appearance"))
-                .andExpect(jsonPath("$.look").value("wood"))
+                .andExpect(jsonPath("$.look").value("lavender"))
                 .andExpect(jsonPath("$.theme").value("system"))
                 .andExpect(jsonPath("$.colors.light").isEmpty());
     }
 
     @Test
     void refusesAThemeButtonStyleOrAnimationThatDoesNotExist() throws Exception {
-        save(body("wood", "sepia", "text", "inter", "", "{}"))
+        save(body("lavender", "sepia", "text", "inter", "", "{}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fields[0].field").value("theme"));
-        save(body("wood", "dark", "gif", "inter", "", "{}"))
+        save(body("lavender", "dark", "gif", "inter", "", "{}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fields[0].field").value("buttonStyle"));
-        save(body("wood", "dark", "text", "inter", "\"dancing\"", "{}"))
+        save(body("lavender", "dark", "text", "inter", "\"dancing\"", "{}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fields[0].field").value("stillAnimations"));
     }
 
     @Test
     void refusesASchemeOrAColorNameThatDoesNotExist() throws Exception {
-        save(body("wood", "dark", "text", "inter", "", "{\"sepia\":{\"primary\":\"#111111\"}}"))
+        save(body("lavender", "dark", "text", "inter", "", "{\"sepia\":{\"primary\":\"#111111\"}}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fields[0].field").value("colors"));
-        save(body("wood", "dark", "text", "inter", "", "{\"light\":{\"scrollbar\":\"#111111\"}}"))
+        save(body("lavender", "dark", "text", "inter", "", "{\"light\":{\"scrollbar\":\"#111111\"}}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fields[0].field").value("colors.light"));
     }
 
     @Test
     void refusesWhatIsNotAColorOrAnIdentifier() throws Exception {
-        save(body("wood", "dark", "text", "inter", "", "{\"light\":{\"primary\":\"azul\"}}"))
+        save(body("lavender", "dark", "text", "inter", "", "{\"light\":{\"primary\":\"azul\"}}"))
                 .andExpect(status().isBadRequest());
-        save(body("wood", "dark", "text", "inter", "", "{\"light\":{\"primary\":\"#FFF\"}}"))
+        save(body("lavender", "dark", "text", "inter", "", "{\"light\":{\"primary\":\"#FFF\"}}"))
                 .andExpect(status().isBadRequest());
         save(body("Madeira Clara", "dark", "text", "inter", "", "{}")).andExpect(status().isBadRequest());
-        save(body("wood", "dark", "text", "../../etc/passwd", "", "{}")).andExpect(status().isBadRequest());
+        save(body("lavender", "dark", "text", "../../etc/passwd", "", "{}")).andExpect(status().isBadRequest());
     }
 
     @Test

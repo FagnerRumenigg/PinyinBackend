@@ -10,7 +10,7 @@ import java.util.Set;
  * How the user wants the application to look: the style it starts from, the fonts and the colors
  * changed over it. The colors are kept apart for the light and for the dark scheme.
  *
- * @param look the style the colors start from, such as "wood"
+ * @param look the style the colors start from, such as "lavender"
  * @param stillAnimations the animations the user turned off
  * @param colors the colors changed by the user, as #RRGGBB; the others are the ones of the style
  */
@@ -23,7 +23,7 @@ public record Appearance(
         Set<Animation> stillAnimations,
         Map<ColorScheme, Map<ColorToken, String>> colors) {
 
-    private static final String STANDARD_LOOK = "wood";
+    private static final String STANDARD_LOOK = "lavender";
 
     private static final String STANDARD_FONT = "source-serif-4";
 

@@ -7,7 +7,7 @@ import java.util.Map;
 
 /**
  * The whole look the user chose; it replaces the one saved. The colors are written as #RRGGBB, by scheme
- * ("light" or "dark") and by the name of the color, such as "sidebar-text".
+ * ("light" or "dark") and by the name of the color, such as "masthead-text".
  */
 public record AppearanceRequest(
         @NotNull(message = "Informe o estilo.")
